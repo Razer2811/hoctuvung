@@ -3,125 +3,579 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Luyện Từ Vựng Ngẫu Nhiên N4/N5</title>
+    <title>Ôn Tập Tiếng Nhật N4/N5 - Từ Vựng &amp; Kanji</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #f3f4f6;
         }
+
+        .font-jp {
+            font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+        }
+
         .fade-in {
             animation: fadeIn 0.25s ease-in-out;
         }
+
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        /* Cấu trúc 3D cố định chiều cao giúp lật thẻ Kanji mượt mà */
+        .flip-scene {
+            perspective: 1000px;
+            width: 100%;
+            height: 390px;
+            position: relative;
+        }
+
+        .flip-card {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            inset: 0;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flip-face {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: #ffffff;
+            border-radius: 1rem;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+            overflow: hidden;
+        }
+
+        .flip-face-back {
+            transform: rotateY(180deg);
+            background-color: #eff6ff;
+            border-color: #bfdbfe;
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background-color: rgba(37, 99, 235, 0.28);
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background-color: rgba(37, 99, 235, 0.55);
+        }
     </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4">
+<body class="min-h-screen flex items-center justify-center p-3 sm:p-4 text-gray-800">
 
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col border border-gray-100">
-        
-        <!-- Header -->
-        <div class="bg-blue-600 text-white p-5 text-center shadow-inner">
-            <h1 class="text-2xl font-bold tracking-wide">Luyện Từ Vựng N4/N5</h1>
-            <p id="headerSubtitle" class="text-blue-100 text-sm mt-1 font-medium">Chủ đề: Concert & Quy định</p>
-        </div>
 
-        <!-- Controls / Settings -->
-        <div class="p-4 bg-white border-b border-gray-100 flex flex-col gap-3">
-            <!-- Study Type Toggle -->
-            <div class="grid grid-cols-2 gap-1.5 bg-gray-100 p-1 rounded-xl">
-                <button id="btnModeQuiz" class="py-2 px-3 rounded-lg text-sm font-bold transition-all bg-white text-blue-600 shadow-sm">
-                    📝 Trắc nghiệm
-                </button>
-                <button id="btnModeTyping" class="py-2 px-3 rounded-lg text-sm font-bold transition-all text-gray-500 hover:text-gray-700">
-                    ⌨️ Gõ đáp án
-                </button>
-            </div>
+        <!-- Header & Chuyển đổi chính (Từ vựng / Kanji) -->
+        <div class="bg-blue-600 text-white px-5 pt-5 pb-4 text-center shadow-inner">
+            <h1 class="text-2xl font-bold tracking-tight">Ôn Tiếng Nhật N4/N5</h1>
+            <p id="mainHeaderSubtitle" class="text-blue-100 text-sm mt-1 font-medium">Chủ đề: Concert &amp; Quy định</p>
 
-            <div class="flex justify-between items-end gap-2">
-                <div class="flex flex-col w-3/5">
-                    <label class="text-xs text-gray-500 font-bold mb-1 uppercase tracking-wider">Chủ đề</label>
-                    <select id="topicSelect" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2 outline-none cursor-pointer hover:border-blue-400 transition-colors">
-                        <option value="topic3_b5">Bài 5 (Topic 3) - Thiên nhiên & Du lịch</option>
-                        <option value="topic3_b6">Bài 6 (Topic 3) - Tham quan & Hoạt động</option>
-                        <option value="topic4_b7">Bài 7 - Sự kiện & Tình nguyện</option>
-                        <option value="topic4_b8" selected>Bài 8 - Concert & Quy định</option>
-                        <option value="all" class="font-bold text-blue-600">🌟 Tất cả các chủ đề</option>
-                    </select>
-                </div>
-                <div class="flex flex-col w-2/5">
-                    <label class="text-xs text-gray-500 font-bold mb-1 uppercase tracking-wider">Chiều dịch</label>
-                    <select id="modeSelect" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2 outline-none cursor-pointer hover:border-blue-400 transition-colors">
-                        <option value="jp-vi">Nhật ➔ Việt</option>
-                        <option value="vi-jp">Việt ➔ Nhật</option>
-                    </select>
-                </div>
-            </div>
-            <div class="flex justify-end">
-                 <div class="flex items-center gap-2 bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
-                    <span class="text-xs text-blue-600 font-bold uppercase tracking-wider">Tiến độ:</span>
-                    <span id="progressText" class="text-sm font-bold text-blue-800">1/0</span>
-                </div>
+            <!-- Tab Chính: Từ vựng vs Kanji -->
+            <div class="grid grid-cols-2 gap-1.5 bg-blue-700/60 p-1 rounded-xl mt-4">
+                <button id="tabBtnVocab" type="button" class="py-2 px-3 rounded-lg text-sm font-bold transition-all bg-white text-blue-700 shadow-sm flex items-center justify-center gap-1.5">
+                    <span>📖</span>
+                    <span>Từ vựng</span>
+                </button>
+                <button id="tabBtnKanji" type="button" class="py-2 px-3 rounded-lg text-sm font-bold transition-all text-blue-100 hover:text-white flex items-center justify-center gap-1.5">
+                    <span>🈳</span>
+                    <span>Kanji 3D</span>
+                </button>
             </div>
         </div>
 
-        <!-- Main Card Area -->
-        <div class="p-6 flex-grow flex flex-col justify-center relative bg-white min-h-[320px]">
-            
-            <div class="text-center mb-5 fade-in" id="cardContainer">
-                <p id="questionHint" class="text-gray-400 text-sm mb-2 font-medium">Chọn nghĩa tiếng Việt đúng</p>
-                <h2 id="questionText" class="text-3xl sm:text-4xl font-extrabold text-gray-800 break-words tracking-tight py-2 leading-tight">...</h2>
+        <!-- ======================================================= -->
+        <!-- PHẦN 1: ÔN TỪ VỰNG (TRẮC NGHIỆM + GÕ ĐÁP ÁN + ROMAJI)   -->
+        <!-- ======================================================= -->
+        <div id="sectionVocab" class="flex flex-col flex-grow">
+            <!-- Controls -->
+            <div class="p-4 bg-white border-b border-gray-100 flex flex-col gap-3">
+                <div class="grid grid-cols-2 gap-1.5 bg-gray-100 p-1 rounded-xl">
+                    <button id="vocabBtnQuiz" type="button" class="py-2 px-3 rounded-lg text-sm font-bold transition-all bg-white text-blue-600 shadow-sm">
+                        📝 Trắc nghiệm
+                    </button>
+                    <button id="vocabBtnTyping" type="button" class="py-2 px-3 rounded-lg text-sm font-bold transition-all text-gray-500 hover:text-gray-700">
+                        ⌨️ Gõ đáp án
+                    </button>
+                </div>
+
+                <div class="flex justify-between items-end gap-2">
+                    <div class="flex flex-col w-3/5">
+                        <label for="vocabTopicSelect" class="text-xs text-gray-500 font-bold mb-1 uppercase tracking-wider">Chủ đề</label>
+                        <select id="vocabTopicSelect" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2 outline-none cursor-pointer hover:border-blue-400 transition-colors">
+                            <option value="topic3_b5">Bài 5 - Thiên nhiên &amp; Du lịch</option>
+                            <option value="topic3_b6">Bài 6 - Tham quan &amp; Hoạt động</option>
+                            <option value="topic4_b7">Bài 7 - Sự kiện &amp; Tình nguyện</option>
+                            <option value="topic4_b8" selected>Bài 8 - Concert &amp; Quy định</option>
+                            <option value="all" class="font-bold text-blue-600">🌟 Tất cả các chủ đề</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col w-2/5">
+                        <label for="vocabModeSelect" class="text-xs text-gray-500 font-bold mb-1 uppercase tracking-wider">Chiều dịch</label>
+                        <select id="vocabModeSelect" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2 outline-none cursor-pointer hover:border-blue-400 transition-colors">
+                            <option value="jp-vi">Nhật ➔ Việt</option>
+                            <option value="vi-jp">Việt ➔ Nhật</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center">
+                    <button id="vocabSpeakBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 hover:bg-blue-50 text-gray-600 hover:text-blue-600 text-xs font-semibold border border-gray-200 transition active:scale-95" title="Nghe phát âm tiếng Nhật">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/>
+                        </svg>
+                        <span>Nghe từ</span>
+                    </button>
+                    <div class="flex items-center gap-2 bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
+                        <span class="text-xs text-blue-600 font-bold uppercase tracking-wider">Tiến độ:</span>
+                        <span id="vocabProgressText" class="text-sm font-bold text-blue-800">1/0</span>
+                    </div>
+                </div>
             </div>
 
-            <!-- Quiz Area (Multiple Choice) -->
-            <div id="quizArea" class="flex flex-col gap-2.5 fade-in mt-auto">
-                <div id="quizOptions" class="flex flex-col gap-2.5"></div>
-                <div id="quizFeedback" class="hidden flex-col gap-2.5 mt-2 fade-in">
-                    <div id="quizFeedbackMsg" class="font-bold py-2.5 rounded-xl text-center text-base"></div>
-                    <button id="quizNextBtn" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-md active:scale-[0.98]">
+            <!-- Main Vocab Card Area -->
+            <div class="p-6 flex-grow flex flex-col justify-center relative bg-white min-h-[320px]">
+                <div class="text-center mb-5 fade-in" id="vocabCardContainer">
+                    <p id="vocabQuestionHint" class="text-gray-400 text-sm mb-2 font-medium">Chọn nghĩa tiếng Việt đúng</p>
+                    <h2 id="vocabQuestionText" class="font-jp text-3xl sm:text-4xl font-extrabold text-gray-800 break-words tracking-tight py-2 leading-tight">...</h2>
+                </div>
+
+                <!-- Quiz Area -->
+                <div id="vocabQuizArea" class="flex flex-col gap-2.5 fade-in mt-auto">
+                    <div id="vocabQuizOptions" class="flex flex-col gap-2.5"></div>
+                    <div id="vocabQuizFeedback" class="hidden flex-col gap-2.5 mt-2 fade-in">
+                        <div id="vocabQuizFeedbackMsg" class="font-bold py-2.5 rounded-xl text-center text-base"></div>
+                        <button id="vocabQuizNextBtn" type="button" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-md active:scale-[0.98]">
+                            Tiếp tục ➔
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Typing Input Area -->
+                <div id="vocabInputArea" class="hidden flex-col gap-4 fade-in mt-auto">
+                    <input type="text" id="vocabAnswerInput"
+                           class="w-full px-4 py-3 border-2 border-blue-400 rounded-xl focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none text-lg text-center transition-all placeholder-gray-300 font-medium"
+                           placeholder="Nhập nghĩa tiếng Việt..."
+                           autocomplete="off">
+                    <button id="vocabCheckBtn" type="button" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-md shadow-blue-500/30 active:scale-[0.98]">
+                        Kiểm tra
+                    </button>
+                </div>
+
+                <!-- Typing Result Area -->
+                <div id="vocabResultArea" class="hidden flex-col gap-3 mt-auto fade-in text-center">
+                    <div id="vocabResultMessage" class="font-bold py-3 rounded-xl text-lg shadow-sm"></div>
+                    <div>
+                        <div class="text-gray-500 text-xs font-medium uppercase tracking-wider mt-1">Đáp án đúng</div>
+                        <div id="vocabCorrectAnswerDisplay" class="font-jp text-2xl sm:text-3xl font-extrabold text-gray-800 mb-0.5"></div>
+                        <div id="vocabRomajiAnswerDisplay" class="text-sm font-medium text-gray-500 mb-1 hidden"></div>
+                    </div>
+                    <button id="vocabNextBtn" type="button" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-md active:scale-[0.98]">
                         Tiếp tục ➔
                     </button>
                 </div>
             </div>
 
-            <!-- Typing Input Area -->
-            <div id="inputArea" class="hidden flex-col gap-4 fade-in mt-auto">
-                <input type="text" id="answerInput" 
-                       class="w-full px-4 py-3 border-2 border-blue-400 rounded-xl focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none text-lg text-center transition-all placeholder-gray-300 font-medium" 
-                       placeholder="Nhập nghĩa tiếng Việt..."
-                       autocomplete="off">
-                <button id="checkBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-md shadow-blue-500/30 active:scale-[0.98]">
-                    Kiểm tra
-                </button>
+            <!-- Footer / Score -->
+            <div class="bg-gray-50 p-4 text-center text-sm font-bold text-gray-600 border-t border-gray-200 flex items-center justify-between px-6">
+                <span class="text-xs text-gray-400 font-medium">Phím 1-4 chọn • Enter tiếp</span>
+                <div>Điểm số: <span id="vocabScoreText" class="text-green-600 text-lg ml-1">0</span></div>
+            </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- PHẦN 2: ÔN KANJI (FLASHCARD 3D + PHÁT ÂM + TRA CỨU)     -->
+        <!-- ======================================================= -->
+        <div id="sectionKanji" class="hidden p-5 sm:p-6">
+
+            <!-- Bộ lọc chọn Bài học và Loại thẻ -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                <div>
+                    <label for="kanjiLessonSelect" class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Bài học</label>
+                    <select id="kanjiLessonSelect" class="w-full p-2.5 bg-white border border-gray-300 rounded-xl text-gray-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition cursor-pointer">
+                        <option value="Bài 8" selected>Bài 8 (7 chữ)</option>
+                        <option value="Bài 7">Bài 7 (13 chữ)</option>
+                        <option value="Bài 6">Bài 6 (12 chữ)</option>
+                        <option value="Bài 5">Bài 5 (13 chữ)</option>
+                        <option value="all">🌟 Tất cả (45 chữ)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="kanjiCardTypeSelect" class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Loại thẻ</label>
+                    <select id="kanjiCardTypeSelect" class="w-full p-2.5 bg-white border border-gray-300 rounded-xl text-gray-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition cursor-pointer">
+                        <option value="kanji" selected>Chữ Hán đơn</option>
+                        <option value="compound">Từ ghép</option>
+                        <option value="all">Tất cả (Chữ Hán + Từ ghép)</option>
+                    </select>
+                </div>
             </div>
 
-            <!-- Typing Result Area (Hidden initially) -->
-            <div id="resultArea" class="hidden flex-col gap-3 mt-auto fade-in text-center">
-                <div id="resultMessage" class="font-bold py-3 rounded-xl text-lg shadow-sm"></div>
-                <div>
-                    <div class="text-gray-500 text-xs font-medium uppercase tracking-wider mt-1">Đáp án đúng</div>
-                    <div id="correctAnswerDisplay" class="text-2xl sm:text-3xl font-extrabold text-gray-800 mb-0.5"></div>
-                    <div id="romajiAnswerDisplay" class="text-sm font-medium text-gray-500 mb-1 hidden"></div>
+            <!-- Thanh công cụ: Tiến độ, Xáo trộn, Xem bảng -->
+            <div class="flex items-center justify-between gap-2 mb-5">
+                <div class="shrink-0 flex items-center gap-1.5 bg-blue-50 px-3 py-2 rounded-xl border border-blue-100" title="Tiến độ học">
+                    <span class="text-[11px] font-bold text-blue-500 uppercase">Tiến độ</span>
+                    <span class="text-sm font-bold text-blue-700"><span id="kanjiCurrentIndex">1</span>/<span id="kanjiTotalCards">7</span></span>
                 </div>
-                <button id="nextBtn" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-md active:scale-[0.98]">
-                    Tiếp tục ➔
-                </button>
+
+                <div class="flex items-center gap-2 flex-1 justify-end">
+                    <button id="kanjiBtnShuffle" type="button" class="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold border border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100 transition active:scale-[0.98]" title="Bật/tắt chế độ trộn ngẫu nhiên">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>
+                        </svg>
+                        <span id="kanjiShuffleLabel">Xáo trộn</span>
+                    </button>
+
+                    <button id="kanjiBtnToggleTable" type="button" class="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold border border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100 transition active:scale-[0.98]" title="Chuyển giữa chế độ xem bảng tra cứu và xem thẻ">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18M9 4v16M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6z"/>
+                        </svg>
+                        <span id="kanjiTableLabel">Xem bảng</span>
+                    </button>
+                </div>
             </div>
-            
-        </div>
-        
-        <!-- Footer / Score -->
-        <div class="bg-gray-50 p-4 text-center text-sm font-bold text-gray-600 border-t border-gray-200">
-            Điểm số: <span id="scoreText" class="text-green-600 text-lg ml-1">0</span>
+
+            <!-- KHU VỰC FLASHCARD 3D -->
+            <div id="kanjiFlashcardView">
+                <div class="flip-scene cursor-pointer select-none" id="kanjiFlashcardScene" role="button" tabindex="0" aria-label="Thẻ Flashcard 3D - Nhấp để lật">
+                    <div class="flip-card" id="kanjiFlashcard">
+
+                        <!-- MẶT TRƯỚC -->
+                        <div class="flip-face">
+                            <span id="kanjiFrontBadge" class="text-xs font-bold text-gray-400 uppercase tracking-wider absolute top-4 left-4">Chữ Hán &bull; Bài 8</span>
+                            <p class="text-gray-400 text-xs sm:text-sm absolute top-4 right-4">Nhấp để lật ➔</p>
+
+                            <div class="flex flex-col items-center justify-center w-full px-2 mt-4">
+                                <h2 id="kanjiFrontMainText" class="font-jp text-8xl font-bold text-gray-800 text-center leading-tight">祭</h2>
+
+                                <button id="kanjiBtnSpeakFront" type="button" class="mt-6 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-semibold border border-blue-100 transition active:scale-95" title="Nghe phát âm tiếng Nhật" aria-label="Nghe phát âm tiếng Nhật">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                                    </svg>
+                                    <span>Nghe phát âm</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- MẶT SAU -->
+                        <div class="flip-face flip-face-back">
+                            <span id="kanjiBackBadge" class="text-xs font-bold text-blue-500 uppercase tracking-wider absolute top-4 left-4">Chữ Hán &bull; Bài 8</span>
+                            <div class="flex items-center gap-2 absolute top-3.5 right-4">
+                                <button id="kanjiBtnSpeakBack" type="button" class="p-1.5 rounded-full bg-white/80 hover:bg-white text-blue-600 border border-blue-100 shadow-sm transition active:scale-95" title="Nghe phát âm tiếng Nhật" aria-label="Nghe phát âm tiếng Nhật">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/>
+                                    </svg>
+                                </button>
+                                <p class="text-blue-400 text-xs sm:text-sm">Nhấp để lật ➔</p>
+                            </div>
+
+                            <!-- Mặt sau: Thẻ Chữ Hán đơn -->
+                            <div id="kanjiBackKanjiContent" class="w-full h-full flex flex-col items-center justify-start pt-7">
+                                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-600 text-white shadow-sm mb-2">
+                                    <span id="kanjiSmallChar" class="font-jp text-base font-bold leading-none">祭</span>
+                                    <span class="opacity-60 text-xs">&bull;</span>
+                                    <span id="kanjiHanViet" class="text-xs font-bold tracking-widest uppercase">TẾ</span>
+                                </div>
+
+                                <h3 id="kanjiMeaning" class="text-xl font-bold text-blue-800 text-center leading-snug mb-2.5">Lễ hội, cúng tế</h3>
+
+                                <div class="w-full grid grid-cols-2 gap-2 mb-2.5 shrink-0">
+                                    <div class="bg-white/95 border border-blue-100 rounded-xl px-3 py-1.5 text-center shadow-sm">
+                                        <span class="block text-[10px] font-bold text-blue-500 uppercase tracking-wider mb-0.5">Âm On</span>
+                                        <span id="kanjiOn" class="font-jp text-xs sm:text-sm font-semibold text-gray-800 break-words">サイ</span>
+                                    </div>
+                                    <div class="bg-white/95 border border-blue-100 rounded-xl px-3 py-1.5 text-center shadow-sm">
+                                        <span class="block text-[10px] font-bold text-blue-500 uppercase tracking-wider mb-0.5">Âm Kun</span>
+                                        <span id="kanjiKun" class="font-jp text-xs sm:text-sm font-semibold text-gray-800 break-words">まつ.り, まつ.る</span>
+                                    </div>
+                                </div>
+
+                                <div class="w-full flex-1 min-h-0 flex flex-col bg-white border border-blue-100 rounded-xl p-2.5 shadow-sm">
+                                    <div class="flex items-center justify-between px-1 mb-1.5 shrink-0">
+                                        <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Từ ghép trong bài</span>
+                                        <span id="kanjiCompoundCount" class="text-[11px] font-semibold text-blue-500">2 từ</span>
+                                    </div>
+                                    <ul id="kanjiCompoundList" class="space-y-1.5 overflow-y-auto custom-scroll pr-1 text-xs sm:text-sm flex-1">
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- Mặt sau: Thẻ Từ ghép -->
+                            <div id="kanjiBackCompoundContent" class="w-full hidden flex-col items-center justify-center mt-5 text-center px-1">
+                                <h3 id="kanjiCompoundMeaning" class="text-xl sm:text-2xl font-bold text-blue-800 mb-3 leading-snug">Lễ hội</h3>
+                                <p id="kanjiCompoundHiragana" class="font-jp text-xl sm:text-2xl text-gray-700 font-semibold mb-1.5">まつり</p>
+                                <p id="kanjiCompoundRomaji" class="text-xs sm:text-sm text-gray-500 font-semibold uppercase tracking-widest mb-5">MATSURI</p>
+
+                                <div class="w-full bg-white/95 border border-blue-100 rounded-xl px-4 py-3 shadow-sm">
+                                    <span class="block text-[11px] font-bold text-blue-500 uppercase tracking-wider mb-1">Chữ Hán gốc</span>
+                                    <p id="kanjiCompoundRef" class="font-jp text-sm sm:text-base font-bold text-gray-800">祭 (TẾ)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Nút điều hướng -->
+                <div class="flex gap-3 sm:gap-4 mt-6">
+                    <button id="kanjiBtnPrev" type="button" class="flex-1 py-3 px-4 bg-gray-100 hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-gray-100 text-gray-700 font-semibold rounded-xl transition shadow-sm text-sm sm:text-base">
+                        &larr; Từ trước
+                    </button>
+                    <button id="kanjiBtnNext" type="button" class="flex-1 py-3 px-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-blue-600 text-white font-semibold rounded-xl transition shadow-sm text-sm sm:text-base">
+                        Từ tiếp theo &rarr;
+                    </button>
+                </div>
+
+                <p class="mt-4 text-center text-xs text-gray-400 leading-relaxed">
+                    Phím tắt: <span class="px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded font-medium">Space</span> / <span class="px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded font-medium">Enter</span> lật thẻ &bull;
+                    <span class="px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded font-medium">&larr;</span> <span class="px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded font-medium">&rarr;</span> chuyển thẻ &bull; Vuốt ngang trên điện thoại
+                </p>
+            </div>
+
+            <!-- KHU VỰC BẢNG TRA CỨU NHANH -->
+            <div id="kanjiTableView" class="hidden">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 id="kanjiTableTitle" class="text-sm font-bold text-gray-700">Bảng tra cứu nhanh</h2>
+                    <span class="text-xs text-gray-400">Chạm dòng để mở thẻ</span>
+                </div>
+                <div id="kanjiTableList" class="space-y-2.5 max-h-[450px] overflow-y-auto custom-scroll pr-1"></div>
+            </div>
+
         </div>
     </div>
 
+    <!-- Toast thông báo -->
+    <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        Thông báo
+    </div>
+
     <script>
-        // Dữ liệu từ vựng
+        // =========================================================================
+        // 0. TIỆN ÍCH CHUNG (XÁO TRỘN, CHUẨN HÓA, ROMAJI, PHÁT ÂM, TOAST)
+        // =========================================================================
+        let activeMainTab = 'vocab'; // 'vocab' | 'kanji'
+        let toastTimer = null;
+
+        const mainHeaderSubtitle = document.getElementById('mainHeaderSubtitle');
+        const tabBtnVocab = document.getElementById('tabBtnVocab');
+        const tabBtnKanji = document.getElementById('tabBtnKanji');
+        const sectionVocab = document.getElementById('sectionVocab');
+        const sectionKanji = document.getElementById('sectionKanji');
+        const toastEl = document.getElementById('toast');
+
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.remove('opacity-0');
+            toastEl.classList.add('opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.remove('opacity-100');
+                toastEl.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function normalizeString(str) {
+            return str.toLowerCase()
+                      .normalize('NFD')
+                      .replace(/[\u0300-\u036f]/g, '')
+                      .replace(/đ/g, 'd').replace(/Đ/g, 'd')
+                      .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()（）～~]/g, '')
+                      .replace(/\s+/g, ' ')
+                      .trim();
+        }
+
+        function speakJapanese(rawText) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Trình duyệt không hỗ trợ phát âm tiếng Nhật.');
+                return;
+            }
+            const cleanText = String(rawText || '')
+                .replace(/[（(][^）)]*[）)]/g, '')
+                .replace(/[～~]/g, '')
+                .split('/')[0]
+                .trim();
+
+            if (!cleanText) return;
+
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(cleanText);
+            utter.lang = 'ja-JP';
+            utter.rate = 0.92;
+
+            const voices = window.speechSynthesis.getVoices();
+            const jpVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ja'));
+            if (jpVoice) utter.voice = jpVoice;
+
+            window.speechSynthesis.speak(utter);
+        }
+
+        // Bảng chuyển đổi Kana -> Romaji
+        const KANA_DIGRAPHS = {
+            'きゃ': 'kya', 'きゅ': 'kyu', 'きょ': 'kyo',
+            'しゃ': 'sha', 'しゅ': 'shu', 'しょ': 'sho', 'しぇ': 'she',
+            'ちゃ': 'cha', 'ちゅ': 'chu', 'ちょ': 'cho', 'ちぇ': 'che',
+            'にゃ': 'nya', 'にゅ': 'nyu', 'にょ': 'nyo',
+            'ひゃ': 'hya', 'ひゅ': 'hyu', 'ひょ': 'hyo',
+            'みゃ': 'mya', 'みゅ': 'myu', 'みょ': 'myo',
+            'りゃ': 'rya', 'りゅ': 'ryu', 'りょ': 'ryo',
+            'ぎゃ': 'gya', 'ぎゅ': 'gyu', 'ぎょ': 'gyo',
+            'じゃ': 'ja',  'じゅ': 'ju',  'じょ': 'jo',  'じぇ': 'je',
+            'びゃ': 'bya', 'びゅ': 'byu', 'びょ': 'byo',
+            'ぴゃ': 'pya', 'ぴゅ': 'pyu', 'ぴょ': 'pyo',
+            'てぃ': 'ti',  'でぃ': 'di',  'とぅ': 'tu',  'どぅ': 'du',
+            'ふぁ': 'fa',  'ふぃ': 'fi',  'ふぇ': 'fe',  'ふぉ': 'fo',
+            'うぃ': 'wi',  'うぇ': 'we',  'うぉ': 'wo',
+            'つぁ': 'tsa', 'つぃ': 'tsi', 'つぇ': 'tse', 'つぉ': 'tso',
+            'ゔぁ': 'va',  'ゔぃ': 'vi',  'ゔぇ': 've',  'ゔぉ': 'vo'
+        };
+
+        const KANA_MONOGRAPHS = {
+            'あ': 'a',  'い': 'i',   'う': 'u',   'え': 'e',  'お': 'o',
+            'か': 'ka', 'き': 'ki',  'く': 'ku',  'け': 'ke', 'こ': 'ko',
+            'さ': 'sa', 'し': 'shi', 'す': 'su',  'せ': 'se', 'そ': 'so',
+            'た': 'ta', 'ち': 'chi', 'つ': 'tsu', 'て': 'te', 'と': 'to',
+            'な': 'na', 'に': 'ni',  'ぬ': 'nu',  'ね': 'ne', 'の': 'no',
+            'は': 'ha', 'ひ': 'hi',  'ふ': 'fu',  'へ': 'he', 'ほ': 'ho',
+            'ま': 'ma', 'み': 'mi',  'む': 'mu',  'め': 'me', 'も': 'mo',
+            'や': 'ya',              'ゆ': 'yu',              'よ': 'yo',
+            'ら': 'ra', 'り': 'ri',  'る': 'ru',  'れ': 're', 'ろ': 'ro',
+            'わ': 'wa', 'を': 'o',   'ん': 'n',
+            'が': 'ga', 'ぎ': 'gi',  'ぐ': 'gu',  'げ': 'ge', 'ご': 'go',
+            'ざ': 'za', 'じ': 'ji',  'ず': 'zu',  'ぜ': 'ze', 'ぞ': 'zo',
+            'だ': 'da', 'ぢ': 'ji',  'づ': 'zu',  'で': 'de', 'ど': 'do',
+            'ば': 'ba', 'び': 'bi',  'ぶ': 'bu',  'べ': 'be', 'ぼ': 'bo',
+            'ぱ': 'pa', 'ぴ': 'pi',  'ぷ': 'pu',  'ぺ': 'pe', 'ぽ': 'po',
+            'ゔ': 'vu',
+            'ぁ': 'a',  'ぃ': 'i',   'ぅ': 'u',   'ぇ': 'e',  'ぉ': 'o',
+            'ゃ': 'ya', 'ゅ': 'yu',  'ょ': 'yo'
+        };
+
+        function katakanaToHiragana(str) {
+            return str.replace(/[\u30A1-\u30F6]/g, ch =>
+                String.fromCharCode(ch.charCodeAt(0) - 0x60)
+            );
+        }
+
+        function kanaToRomaji(str) {
+            const hira = katakanaToHiragana(str);
+            let result = '';
+            let i = 0;
+
+            while (i < hira.length) {
+                const ch = hira[i];
+                if (ch === 'っ') {
+                    const nextTwo = hira.slice(i + 1, i + 3);
+                    const nextOne = hira[i + 1];
+                    const nextRomaji = KANA_DIGRAPHS[nextTwo] || KANA_MONOGRAPHS[nextOne] || '';
+                    if (nextRomaji && /^[a-z]/.test(nextRomaji)) {
+                        result += nextRomaji[0];
+                    }
+                    i++;
+                    continue;
+                }
+                if (ch === 'ー') {
+                    const lastChar = result[result.length - 1];
+                    if (lastChar && /[aeiou]/.test(lastChar)) {
+                        result += lastChar;
+                    }
+                    i++;
+                    continue;
+                }
+                const pair = hira.slice(i, i + 2);
+                if (KANA_DIGRAPHS[pair]) {
+                    result += KANA_DIGRAPHS[pair];
+                    i += 2;
+                    continue;
+                }
+                if (KANA_MONOGRAPHS[ch]) {
+                    result += KANA_MONOGRAPHS[ch];
+                    i++;
+                    continue;
+                }
+                result += ch;
+                i++;
+            }
+            return result;
+        }
+
+        function normalizeRomaji(str) {
+            let s = str.toLowerCase()
+                       .normalize('NFD')
+                       .replace(/[\u0300-\u036f]/g, '')
+                       .replace(/[^a-z0-9]/g, '');
+
+            s = s.replace(/m([bpm])/g, 'n$1');
+
+            s = s.replace(/tchi/g, 'tti')
+                 .replace(/tch([auoe])/g, 'tty$1')
+                 .replace(/cchi/g, 'tti')
+                 .replace(/cch([auoe])/g, 'tty$1')
+                 .replace(/chi/g, 'ti')
+                 .replace(/ch([auoe])/g, 'ty$1')
+                 .replace(/cy([auoe])/g, 'ty$1')
+                 .replace(/shi/g, 'si')
+                 .replace(/sh([auoe])/g, 'sy$1')
+                 .replace(/ttsu/g, 'ttu')
+                 .replace(/tsu/g, 'tu')
+                 .replace(/ffu/g, 'hhu')
+                 .replace(/fu/g, 'hu')
+                 .replace(/j([auoe])/g, 'zy$1')
+                 .replace(/jy([auoe])/g, 'zy$1')
+                 .replace(/ji/g, 'zi')
+                 .replace(/di/g, 'zi')
+                 .replace(/dzu/g, 'zu')
+                 .replace(/du/g, 'zu');
+
+            s = s.replace(/ou/g, 'o')
+                 .replace(/o+/g, 'o')
+                 .replace(/u+/g, 'u')
+                 .replace(/i+/g, 'i')
+                 .replace(/e+/g, 'e')
+                 .replace(/a+/g, 'a');
+
+            return s;
+        }
+
+        // =========================================================================
+        // 1. PHẦN TỪ VỰNG (DỮ LIỆU & LOGIC)
+        // =========================================================================
         const vocabData = {
             'topic3_b5': [
                 {jp: 'き', vi: 'Cây'}, {jp: 'もり', vi: 'Rừng'}, {jp: 'しぜん', vi: 'Tự nhiên, thiên nhiên'},
@@ -177,210 +631,60 @@
             ]
         };
 
-        // Bảng chuyển đổi Hiragana/Katakana sang Romaji
-        const KANA_DIGRAPHS = {
-            'きゃ': 'kya', 'きゅ': 'kyu', 'きょ': 'kyo',
-            'しゃ': 'sha', 'しゅ': 'shu', 'しょ': 'sho', 'しぇ': 'she',
-            'ちゃ': 'cha', 'ちゅ': 'chu', 'ちょ': 'cho', 'ちぇ': 'che',
-            'にゃ': 'nya', 'にゅ': 'nyu', 'にょ': 'nyo',
-            'ひゃ': 'hya', 'ひゅ': 'hyu', 'ひょ': 'hyo',
-            'みゃ': 'mya', 'みゅ': 'myu', 'みょ': 'myo',
-            'りゃ': 'rya', 'りゅ': 'ryu', 'りょ': 'ryo',
-            'ぎゃ': 'gya', 'ぎゅ': 'gyu', 'ぎょ': 'gyo',
-            'じゃ': 'ja',  'じゅ': 'ju',  'じょ': 'jo',  'じぇ': 'je',
-            'びゃ': 'bya', 'びゅ': 'byu', 'びょ': 'byo',
-            'ぴゃ': 'pya', 'ぴゅ': 'pyu', 'ぴょ': 'pyo',
-            'てぃ': 'ti',  'でぃ': 'di',  'とぅ': 'tu',  'どぅ': 'du',
-            'ふぁ': 'fa',  'ふぃ': 'fi',  'ふぇ': 'fe',  'ふぉ': 'fo',
-            'うぃ': 'wi',  'うぇ': 'we',  'うぉ': 'wo',
-            'つぁ': 'tsa', 'つぃ': 'tsi', 'つぇ': 'tse', 'つぉ': 'tso',
-            'ゔぁ': 'va',  'ゔぃ': 'vi',  'ゔぇ': 've',  'ゔぉ': 'vo'
-        };
+        let vocabDeck = [];
+        let vocabIndex = 0;
+        let vocabScore = 0;
+        let vocabIsChecking = false;
+        let vocabAutoAdvanceTimer = null;
+        let vocabStudyType = 'quiz';
 
-        const KANA_MONOGRAPHS = {
-            'あ': 'a',  'い': 'i',   'う': 'u',   'え': 'e',  'お': 'o',
-            'か': 'ka', 'き': 'ki',  'く': 'ku',  'け': 'ke', 'こ': 'ko',
-            'さ': 'sa', 'し': 'shi', 'す': 'su',  'せ': 'se', 'そ': 'so',
-            'た': 'ta', 'ち': 'chi', 'つ': 'tsu', 'て': 'te', 'と': 'to',
-            'な': 'na', 'に': 'ni',  'ぬ': 'nu',  'ね': 'ne', 'の': 'no',
-            'は': 'ha', 'ひ': 'hi',  'ふ': 'fu',  'へ': 'he', 'ほ': 'ho',
-            'ま': 'ma', 'み': 'mi',  'む': 'mu',  'め': 'me', 'も': 'mo',
-            'や': 'ya',              'ゆ': 'yu',              'よ': 'yo',
-            'ら': 'ra', 'り': 'ri',  'る': 'ru',  'れ': 're', 'ろ': 'ro',
-            'わ': 'wa', 'を': 'o',   'ん': 'n',
-            'が': 'ga', 'ぎ': 'gi',  'ぐ': 'gu',  'げ': 'ge', 'ご': 'go',
-            'ざ': 'za', 'じ': 'ji',  'ず': 'zu',  'ぜ': 'ze', 'ぞ': 'zo',
-            'だ': 'da', 'ぢ': 'ji',  'づ': 'zu',  'で': 'de', 'ど': 'do',
-            'ば': 'ba', 'び': 'bi',  'ぶ': 'bu',  'べ': 'be', 'ぼ': 'bo',
-            'ぱ': 'pa', 'ぴ': 'pi',  'ぷ': 'pu',  'ぺ': 'pe', 'ぽ': 'po',
-            'ゔ': 'vu',
-            'ぁ': 'a',  'ぃ': 'i',   'ぅ': 'u',   'ぇ': 'e',  'ぉ': 'o',
-            'ゃ': 'ya', 'ゅ': 'yu',  'ょ': 'yo'
-        };
+        const vocabBtnQuiz = document.getElementById('vocabBtnQuiz');
+        const vocabBtnTyping = document.getElementById('vocabBtnTyping');
+        const vocabTopicSelect = document.getElementById('vocabTopicSelect');
+        const vocabModeSelect = document.getElementById('vocabModeSelect');
+        const vocabSpeakBtn = document.getElementById('vocabSpeakBtn');
+        const vocabProgressText = document.getElementById('vocabProgressText');
+        const vocabQuestionHint = document.getElementById('vocabQuestionHint');
+        const vocabQuestionText = document.getElementById('vocabQuestionText');
+        const vocabAnswerInput = document.getElementById('vocabAnswerInput');
+        const vocabCheckBtn = document.getElementById('vocabCheckBtn');
+        const vocabInputArea = document.getElementById('vocabInputArea');
+        const vocabResultArea = document.getElementById('vocabResultArea');
+        const vocabResultMessage = document.getElementById('vocabResultMessage');
+        const vocabCorrectAnswerDisplay = document.getElementById('vocabCorrectAnswerDisplay');
+        const vocabRomajiAnswerDisplay = document.getElementById('vocabRomajiAnswerDisplay');
+        const vocabNextBtn = document.getElementById('vocabNextBtn');
+        const vocabQuizArea = document.getElementById('vocabQuizArea');
+        const vocabQuizOptions = document.getElementById('vocabQuizOptions');
+        const vocabQuizFeedback = document.getElementById('vocabQuizFeedback');
+        const vocabQuizFeedbackMsg = document.getElementById('vocabQuizFeedbackMsg');
+        const vocabQuizNextBtn = document.getElementById('vocabQuizNextBtn');
+        const vocabScoreText = document.getElementById('vocabScoreText');
+        const vocabCardContainer = document.getElementById('vocabCardContainer');
 
-        function katakanaToHiragana(str) {
-            return str.replace(/[\u30A1-\u30F6]/g, ch =>
-                String.fromCharCode(ch.charCodeAt(0) - 0x60)
-            );
-        }
-
-        function kanaToRomaji(str) {
-            const hira = katakanaToHiragana(str);
-            let result = '';
-            let i = 0;
-
-            while (i < hira.length) {
-                const ch = hira[i];
-
-                // Âm ngắt っ (gấp đôi phụ âm tiếp theo)
-                if (ch === 'っ') {
-                    const nextTwo = hira.slice(i + 1, i + 3);
-                    const nextOne = hira[i + 1];
-                    const nextRomaji = KANA_DIGRAPHS[nextTwo] || KANA_MONOGRAPHS[nextOne] || '';
-                    if (nextRomaji && /^[a-z]/.test(nextRomaji)) {
-                        result += nextRomaji[0];
-                    }
-                    i++;
-                    continue;
-                }
-
-                // Trường âm Katakana ー (kéo dài nguyên âm ngay trước đó)
-                if (ch === 'ー') {
-                    const lastChar = result[result.length - 1];
-                    if (lastChar && /[aeiou]/.test(lastChar)) {
-                        result += lastChar;
-                    }
-                    i++;
-                    continue;
-                }
-
-                // Âm ghép 2 ký tự
-                const pair = hira.slice(i, i + 2);
-                if (KANA_DIGRAPHS[pair]) {
-                    result += KANA_DIGRAPHS[pair];
-                    i += 2;
-                    continue;
-                }
-
-                // Âm đơn 1 ký tự
-                if (KANA_MONOGRAPHS[ch]) {
-                    result += KANA_MONOGRAPHS[ch];
-                    i++;
-                    continue;
-                }
-
-                result += ch;
-                i++;
-            }
-
-            return result;
-        }
-
-        // Chuẩn hóa Romaji để chấp nhận mọi biến thể (Hepburn, Kunrei, trường âm, dấu cách...)
-        function normalizeRomaji(str) {
-            let s = str.toLowerCase()
-                       .normalize('NFD')
-                       .replace(/[\u0300-\u036f]/g, '')
-                       .replace(/[^a-z0-9]/g, '');
-
-            s = s.replace(/m([bpm])/g, 'n$1');
-
-            s = s.replace(/tchi/g, 'tti')
-                 .replace(/tch([auoe])/g, 'tty$1')
-                 .replace(/cchi/g, 'tti')
-                 .replace(/cch([auoe])/g, 'tty$1')
-                 .replace(/chi/g, 'ti')
-                 .replace(/ch([auoe])/g, 'ty$1')
-                 .replace(/cy([auoe])/g, 'ty$1')
-                 .replace(/shi/g, 'si')
-                 .replace(/sh([auoe])/g, 'sy$1')
-                 .replace(/ttsu/g, 'ttu')
-                 .replace(/tsu/g, 'tu')
-                 .replace(/ffu/g, 'hhu')
-                 .replace(/fu/g, 'hu')
-                 .replace(/j([auoe])/g, 'zy$1')
-                 .replace(/jy([auoe])/g, 'zy$1')
-                 .replace(/ji/g, 'zi')
-                 .replace(/di/g, 'zi')
-                 .replace(/dzu/g, 'zu')
-                 .replace(/du/g, 'zu');
-
-            s = s.replace(/ou/g, 'o')
-                 .replace(/o+/g, 'o')
-                 .replace(/u+/g, 'u')
-                 .replace(/i+/g, 'i')
-                 .replace(/e+/g, 'e')
-                 .replace(/a+/g, 'a');
-
-            return s;
-        }
-
-        let currentDeck = [];
-        let currentIndex = 0;
-        let score = 0;
-        let isChecking = false; 
-        let autoAdvanceTimer = null;
-        let studyType = 'quiz'; // 'quiz' hoặc 'typing'
-
-        const btnModeQuiz = document.getElementById('btnModeQuiz');
-        const btnModeTyping = document.getElementById('btnModeTyping');
-        const topicSelect = document.getElementById('topicSelect');
-        const modeSelect = document.getElementById('modeSelect');
-        const progressText = document.getElementById('progressText');
-        const questionHint = document.getElementById('questionHint');
-        const questionText = document.getElementById('questionText');
-        const answerInput = document.getElementById('answerInput');
-        const checkBtn = document.getElementById('checkBtn');
-        const inputArea = document.getElementById('inputArea');
-        const resultArea = document.getElementById('resultArea');
-        const resultMessage = document.getElementById('resultMessage');
-        const correctAnswerDisplay = document.getElementById('correctAnswerDisplay');
-        const romajiAnswerDisplay = document.getElementById('romajiAnswerDisplay');
-        const nextBtn = document.getElementById('nextBtn');
-        const quizArea = document.getElementById('quizArea');
-        const quizOptions = document.getElementById('quizOptions');
-        const quizFeedback = document.getElementById('quizFeedback');
-        const quizFeedbackMsg = document.getElementById('quizFeedbackMsg');
-        const quizNextBtn = document.getElementById('quizNextBtn');
-        const scoreText = document.getElementById('scoreText');
-        const cardContainer = document.getElementById('cardContainer');
-        const headerSubtitle = document.getElementById('headerSubtitle');
-
-        // Thuật toán Fisher-Yates để trộn mảng
-        function shuffleArray(array) {
-            let shuffled = [...array];
-            for (let i = shuffled.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-            }
-            return shuffled;
-        }
-
-        // Chuẩn hóa chuỗi (bỏ dấu, viết thường, bỏ khoảng trắng thừa)
-        function normalizeString(str) {
-            return str.toLowerCase()
-                      .normalize('NFD')
-                      .replace(/[\u0300-\u036f]/g, '')
-                      .replace(/đ/g, 'd').replace(/Đ/g, 'd')
-                      .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()（）～~]/g,"")
-                      .replace(/\s+/g, ' ')
-                      .trim();
-        }
-
-        function setStudyType(type) {
-            studyType = type;
-            if (type === 'quiz') {
-                btnModeQuiz.className = "py-2 px-3 rounded-lg text-sm font-bold transition-all bg-white text-blue-600 shadow-sm";
-                btnModeTyping.className = "py-2 px-3 rounded-lg text-sm font-bold transition-all text-gray-500 hover:text-gray-700";
+        function updateVocabSubtitle() {
+            const selectedTopic = vocabTopicSelect.value;
+            if (selectedTopic === 'all') {
+                mainHeaderSubtitle.textContent = 'Từ vựng • Tất cả (Bài 5, 6, 7 & 8)';
             } else {
-                btnModeTyping.className = "py-2 px-3 rounded-lg text-sm font-bold transition-all bg-white text-blue-600 shadow-sm";
-                btnModeQuiz.className = "py-2 px-3 rounded-lg text-sm font-bold transition-all text-gray-500 hover:text-gray-700";
+                const label = vocabTopicSelect.options[vocabTopicSelect.selectedIndex].text;
+                mainHeaderSubtitle.textContent = `Từ vựng • ${label}`;
             }
-            initApp();
         }
 
-        // Tạo 4 đáp án trắc nghiệm (1 đúng + 3 sai không trùng lặp)
-        function getQuizOptions(currentWord, mode) {
+        function setVocabStudyType(type) {
+            vocabStudyType = type;
+            if (type === 'quiz') {
+                vocabBtnQuiz.className = 'py-2 px-3 rounded-lg text-sm font-bold transition-all bg-white text-blue-600 shadow-sm';
+                vocabBtnTyping.className = 'py-2 px-3 rounded-lg text-sm font-bold transition-all text-gray-500 hover:text-gray-700';
+            } else {
+                vocabBtnTyping.className = 'py-2 px-3 rounded-lg text-sm font-bold transition-all bg-white text-blue-600 shadow-sm';
+                vocabBtnQuiz.className = 'py-2 px-3 rounded-lg text-sm font-bold transition-all text-gray-500 hover:text-gray-700';
+            }
+            initVocabApp();
+        }
+
+        function getVocabQuizOptions(currentWord, mode) {
             const answerKey = mode === 'jp-vi' ? 'vi' : 'jp';
             const promptKey = mode === 'jp-vi' ? 'jp' : 'vi';
             const correctVal = currentWord[answerKey];
@@ -388,7 +692,7 @@
 
             const seen = new Set([normalizeString(correctVal)]);
             const distractors = [];
-            const candidates = shuffleArray([...currentDeck]);
+            const candidates = shuffleArray([...vocabDeck]);
 
             for (const item of candidates) {
                 if (normalizeString(item[promptKey]) === currentPromptNorm) continue;
@@ -403,114 +707,123 @@
             return shuffleArray([correctVal, ...distractors]);
         }
 
-        function initApp() {
-            clearTimeout(autoAdvanceTimer);
-            const selectedTopic = topicSelect.value;
-            
+        function initVocabApp() {
+            clearTimeout(vocabAutoAdvanceTimer);
+            const selectedTopic = vocabTopicSelect.value;
+
             if (selectedTopic === 'all') {
                 let allVocab = [];
-                for (let key in vocabData) {
+                for (const key in vocabData) {
                     allVocab = allVocab.concat(vocabData[key]);
                 }
-                currentDeck = shuffleArray(allVocab);
-                headerSubtitle.textContent = `Chủ đề: Tất cả (Gộp & Xáo trộn)`;
+                vocabDeck = shuffleArray(allVocab);
             } else {
-                currentDeck = shuffleArray(vocabData[selectedTopic]);
-                headerSubtitle.textContent = `Chủ đề: ${topicSelect.options[topicSelect.selectedIndex].text.split(' - ')[1] || 'Đang chọn'}`;
+                vocabDeck = shuffleArray(vocabData[selectedTopic]);
             }
 
-            currentIndex = 0;
-            score = 0;
-            scoreText.textContent = score;
-            
-            const oldResetBtn = document.getElementById('resetBtnGlobal');
-            if(oldResetBtn) oldResetBtn.remove();
-            
-            loadCard();
+            if (activeMainTab === 'vocab') updateVocabSubtitle();
+
+            vocabIndex = 0;
+            vocabScore = 0;
+            vocabScoreText.textContent = vocabScore;
+
+            const oldResetBtn = document.getElementById('vocabResetBtnGlobal');
+            if (oldResetBtn) oldResetBtn.remove();
+
+            loadVocabCard();
         }
 
-        function loadCard() {
-            if (currentIndex >= currentDeck.length) {
-                questionText.innerHTML = "🎉 Hoàn thành!";
-                questionHint.innerHTML = `Bạn đạt ${score}/${currentDeck.length} điểm.`;
-                inputArea.classList.add('hidden');
-                resultArea.classList.add('hidden');
-                quizArea.classList.add('hidden');
-                
+        function loadVocabCard() {
+            if (vocabIndex >= vocabDeck.length) {
+                vocabQuestionText.innerHTML = '🎉 Hoàn thành!';
+                vocabQuestionHint.innerHTML = `Bạn đạt ${vocabScore}/${vocabDeck.length} điểm.`;
+                vocabInputArea.classList.add('hidden');
+                vocabResultArea.classList.add('hidden');
+                vocabQuizArea.classList.add('hidden');
+                vocabSpeakBtn.classList.add('invisible');
+
+                const oldReset = document.getElementById('vocabResetBtnGlobal');
+                if (oldReset) oldReset.remove();
+
                 const resetBtn = document.createElement('button');
-                resetBtn.id = "resetBtnGlobal";
-                resetBtn.className = "w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl mt-6 shadow-md transition-transform active:scale-95";
-                resetBtn.innerText = "Làm lại từ đầu ↻";
-                resetBtn.onclick = initApp;
-                cardContainer.appendChild(resetBtn);
-                
-                progressText.textContent = `${currentDeck.length}/${currentDeck.length}`;
+                resetBtn.id = 'vocabResetBtnGlobal';
+                resetBtn.type = 'button';
+                resetBtn.className = 'w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl mt-6 shadow-md transition-transform active:scale-95';
+                resetBtn.innerText = 'Làm lại từ đầu ↻';
+                resetBtn.onclick = initVocabApp;
+                vocabCardContainer.appendChild(resetBtn);
+
+                vocabProgressText.textContent = `${vocabDeck.length}/${vocabDeck.length}`;
                 return;
             }
 
-            const currentWord = currentDeck[currentIndex];
-            const mode = modeSelect.value;
-            isChecking = false;
+            const currentWord = vocabDeck[vocabIndex];
+            const mode = vocabModeSelect.value;
+            vocabIsChecking = false;
 
-            cardContainer.classList.remove('fade-in');
-            void cardContainer.offsetWidth; 
-            cardContainer.classList.add('fade-in');
+            vocabCardContainer.classList.remove('fade-in');
+            void vocabCardContainer.offsetWidth;
+            vocabCardContainer.classList.add('fade-in');
 
             if (mode === 'jp-vi') {
-                questionHint.textContent = studyType === 'quiz' ? "Chọn nghĩa tiếng Việt đúng" : "Dịch sang tiếng Việt";
-                questionText.textContent = currentWord.jp;
-                answerInput.placeholder = "Nhập nghĩa tiếng Việt...";
+                vocabQuestionHint.textContent = vocabStudyType === 'quiz' ? 'Chọn nghĩa tiếng Việt đúng' : 'Dịch sang tiếng Việt';
+                vocabQuestionText.textContent = currentWord.jp;
+                vocabAnswerInput.placeholder = 'Nhập nghĩa tiếng Việt...';
+                vocabSpeakBtn.classList.remove('invisible');
             } else {
-                questionHint.textContent = studyType === 'quiz' ? "Chọn từ tiếng Nhật đúng" : "Dịch sang tiếng Nhật (Kana hoặc Romaji)";
-                questionText.textContent = currentWord.vi;
-                answerInput.placeholder = "Nhập Hiragana/Katakana hoặc Romaji...";
+                vocabQuestionHint.textContent = vocabStudyType === 'quiz' ? 'Chọn từ tiếng Nhật đúng' : 'Dịch sang tiếng Nhật (Kana hoặc Romaji)';
+                vocabQuestionText.textContent = currentWord.vi;
+                vocabAnswerInput.placeholder = 'Nhập Hiragana/Katakana hoặc Romaji...';
+                vocabSpeakBtn.classList.add('invisible');
             }
 
-            progressText.textContent = `${currentIndex + 1}/${currentDeck.length}`;
+            vocabProgressText.textContent = `${vocabIndex + 1}/${vocabDeck.length}`;
 
-            if (studyType === 'quiz') {
-                inputArea.classList.add('hidden');
-                resultArea.classList.add('hidden');
-                quizArea.classList.remove('hidden');
-                quizFeedback.classList.add('hidden');
-                quizFeedback.classList.remove('flex');
-                renderQuizOptions(currentWord, mode);
+            if (vocabStudyType === 'quiz') {
+                vocabInputArea.classList.add('hidden');
+                vocabResultArea.classList.add('hidden');
+                vocabQuizArea.classList.remove('hidden');
+                vocabQuizFeedback.classList.add('hidden');
+                vocabQuizFeedback.classList.remove('flex');
+                renderVocabQuizOptions(currentWord, mode);
             } else {
-                quizArea.classList.add('hidden');
-                resultArea.classList.add('hidden');
-                inputArea.classList.remove('hidden');
-                inputArea.classList.add('flex');
-                answerInput.value = '';
-                setTimeout(() => answerInput.focus(), 50);
+                vocabQuizArea.classList.add('hidden');
+                vocabResultArea.classList.add('hidden');
+                vocabInputArea.classList.remove('hidden');
+                vocabInputArea.classList.add('flex');
+                vocabAnswerInput.value = '';
+                if (activeMainTab === 'vocab') {
+                    setTimeout(() => vocabAnswerInput.focus(), 50);
+                }
             }
         }
 
-        function renderQuizOptions(currentWord, mode) {
-            const options = getQuizOptions(currentWord, mode);
+        function renderVocabQuizOptions(currentWord, mode) {
+            const options = getVocabQuizOptions(currentWord, mode);
             const expectedAnswer = mode === 'jp-vi' ? currentWord.vi : currentWord.jp;
             const labels = ['A', 'B', 'C', 'D'];
-            quizOptions.innerHTML = '';
+            vocabQuizOptions.innerHTML = '';
 
             options.forEach((opt, idx) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.dataset.value = opt;
-                btn.className = "quiz-opt-btn w-full text-left px-4 py-3 rounded-xl border-2 border-gray-200 bg-white hover:border-blue-400 hover:bg-blue-50/50 transition-all flex items-center gap-3 active:scale-[0.99]";
+                btn.className = 'vocab-opt-btn w-full text-left px-4 py-3 rounded-xl border-2 border-gray-200 bg-white hover:border-blue-400 hover:bg-blue-50/50 transition-all flex items-center gap-3 active:scale-[0.99]';
                 btn.innerHTML = `
                     <span class="opt-badge w-7 h-7 rounded-lg bg-gray-100 text-gray-600 font-bold text-xs flex items-center justify-center shrink-0">${labels[idx]}</span>
-                    <span class="text-base font-semibold text-gray-800 leading-snug break-words">${opt}</span>
+                    <span class="${mode === 'vi-jp' ? 'font-jp ' : ''}text-base font-semibold text-gray-800 leading-snug break-words">${opt}</span>
                 `;
-                btn.addEventListener('click', () => handleQuizSelect(btn, opt, expectedAnswer));
-                quizOptions.appendChild(btn);
+                btn.addEventListener('click', () => handleVocabQuizSelect(btn, opt, expectedAnswer));
+                vocabQuizOptions.appendChild(btn);
             });
         }
 
-        function handleQuizSelect(selectedBtn, selectedVal, expectedAnswer) {
-            if (isChecking) return;
-            isChecking = true;
+        function handleVocabQuizSelect(selectedBtn, selectedVal, expectedAnswer) {
+            if (vocabIsChecking) return;
+            vocabIsChecking = true;
 
             const isCorrect = selectedVal === expectedAnswer;
-            const allBtns = quizOptions.querySelectorAll('.quiz-opt-btn');
+            const allBtns = vocabQuizOptions.querySelectorAll('.vocab-opt-btn');
 
             allBtns.forEach(btn => {
                 btn.disabled = true;
@@ -520,52 +833,52 @@
                 if (btn.dataset.value === expectedAnswer) {
                     btn.classList.remove('border-gray-200', 'bg-white');
                     btn.classList.add('border-green-500', 'bg-green-50');
-                    badge.className = "opt-badge w-7 h-7 rounded-lg bg-green-500 text-white font-bold text-xs flex items-center justify-center shrink-0";
+                    badge.className = 'opt-badge w-7 h-7 rounded-lg bg-green-500 text-white font-bold text-xs flex items-center justify-center shrink-0';
                     badge.textContent = '✓';
                 } else if (btn === selectedBtn && !isCorrect) {
                     btn.classList.remove('border-gray-200', 'bg-white');
                     btn.classList.add('border-red-500', 'bg-red-50');
-                    badge.className = "opt-badge w-7 h-7 rounded-lg bg-red-500 text-white font-bold text-xs flex items-center justify-center shrink-0";
+                    badge.className = 'opt-badge w-7 h-7 rounded-lg bg-red-500 text-white font-bold text-xs flex items-center justify-center shrink-0';
                     badge.textContent = '✕';
                 } else {
                     btn.classList.add('opacity-50');
                 }
             });
 
-            quizFeedback.classList.remove('hidden');
-            quizFeedback.classList.add('flex');
+            vocabSpeakBtn.classList.remove('invisible');
+            vocabQuizFeedback.classList.remove('hidden');
+            vocabQuizFeedback.classList.add('flex');
 
             if (isCorrect) {
-                score++;
-                scoreText.textContent = score;
-                quizFeedbackMsg.textContent = "🎉 Chính xác!";
-                quizFeedbackMsg.className = "font-extrabold py-2.5 rounded-xl text-center bg-green-100 text-green-700 border border-green-200";
-                quizNextBtn.classList.add('hidden');
-                
-                autoAdvanceTimer = setTimeout(() => {
-                    if (isChecking) goToNextCard();
+                vocabScore++;
+                vocabScoreText.textContent = vocabScore;
+                vocabQuizFeedbackMsg.textContent = '🎉 Chính xác!';
+                vocabQuizFeedbackMsg.className = 'font-extrabold py-2.5 rounded-xl text-center bg-green-100 text-green-700 border border-green-200';
+                vocabQuizNextBtn.classList.add('hidden');
+
+                vocabAutoAdvanceTimer = setTimeout(() => {
+                    if (vocabIsChecking && activeMainTab === 'vocab') goToNextVocabCard();
                 }, 1000);
             } else {
-                quizFeedbackMsg.textContent = "❌ Chưa đúng rồi! Xem đáp án màu xanh nhé.";
-                quizFeedbackMsg.className = "font-bold py-2.5 px-3 rounded-xl text-center text-sm bg-red-100 text-red-700 border border-red-200";
-                quizNextBtn.classList.remove('hidden');
-                quizNextBtn.focus();
+                vocabQuizFeedbackMsg.textContent = '❌ Chưa đúng rồi! Xem đáp án màu xanh nhé.';
+                vocabQuizFeedbackMsg.className = 'font-bold py-2.5 px-3 rounded-xl text-center text-sm bg-red-100 text-red-700 border border-red-200';
+                vocabQuizNextBtn.classList.remove('hidden');
+                vocabQuizNextBtn.focus();
             }
         }
 
-        function checkAnswer() {
-            const userInputRaw = answerInput.value;
-            
+        function checkVocabAnswer() {
+            const userInputRaw = vocabAnswerInput.value;
             if (!userInputRaw.trim()) {
-                answerInput.classList.add('border-red-400', 'bg-red-50');
-                setTimeout(() => answerInput.classList.remove('border-red-400', 'bg-red-50'), 300);
-                return; 
+                vocabAnswerInput.classList.add('border-red-400', 'bg-red-50');
+                setTimeout(() => vocabAnswerInput.classList.remove('border-red-400', 'bg-red-50'), 300);
+                return;
             }
 
-            isChecking = true; 
-            const mode = modeSelect.value;
-            const currentWord = currentDeck[currentIndex];
-            let expectedAnswer = mode === 'jp-vi' ? currentWord.vi : currentWord.jp;
+            vocabIsChecking = true;
+            const mode = vocabModeSelect.value;
+            const currentWord = vocabDeck[vocabIndex];
+            const expectedAnswer = mode === 'jp-vi' ? currentWord.vi : currentWord.jp;
 
             const normalizedInput = normalizeString(userInputRaw);
             const withoutParens = expectedAnswer.replace(/[（(][^）)]*[）)]/g, '');
@@ -579,7 +892,6 @@
             const acceptedAnswers = rawCandidates.map(part => normalizeString(part)).filter(Boolean);
             let isCorrect = acceptedAnswers.includes(normalizedInput);
 
-            // Chấp nhận nhập bằng Romaji khi dịch Việt -> Nhật
             if (!isCorrect && mode === 'vi-jp' && /[a-zA-Z]/.test(userInputRaw)) {
                 const inputRomaji = normalizeRomaji(kanaToRomaji(userInputRaw));
                 const acceptedRomaji = rawCandidates
@@ -587,100 +899,877 @@
                     .filter(Boolean);
                 isCorrect = Boolean(inputRomaji) && acceptedRomaji.includes(inputRomaji);
             }
-            
-            inputArea.classList.add('hidden');
-            resultArea.classList.remove('hidden');
-            resultArea.classList.add('flex');
-            
-            resultArea.classList.remove('fade-in');
-            void resultArea.offsetWidth;
-            resultArea.classList.add('fade-in');
 
-            correctAnswerDisplay.textContent = expectedAnswer;
+            vocabInputArea.classList.add('hidden');
+            vocabResultArea.classList.remove('hidden');
+            vocabResultArea.classList.add('flex');
+            vocabSpeakBtn.classList.remove('invisible');
+
+            vocabResultArea.classList.remove('fade-in');
+            void vocabResultArea.offsetWidth;
+            vocabResultArea.classList.add('fade-in');
+
+            vocabCorrectAnswerDisplay.textContent = expectedAnswer;
 
             if (mode === 'vi-jp') {
-                romajiAnswerDisplay.textContent = `Romaji: ${kanaToRomaji(expectedAnswer)}`;
-                romajiAnswerDisplay.classList.remove('hidden');
+                vocabRomajiAnswerDisplay.textContent = `Romaji: ${kanaToRomaji(expectedAnswer)}`;
+                vocabRomajiAnswerDisplay.classList.remove('hidden');
             } else {
-                romajiAnswerDisplay.textContent = '';
-                romajiAnswerDisplay.classList.add('hidden');
+                vocabRomajiAnswerDisplay.textContent = '';
+                vocabRomajiAnswerDisplay.classList.add('hidden');
             }
 
             if (isCorrect) {
-                resultMessage.innerHTML = "🎉 Chính xác!";
-                resultMessage.className = "font-extrabold py-3 rounded-xl bg-green-100 text-green-700 text-xl border border-green-200";
-                correctAnswerDisplay.className = "text-2xl sm:text-3xl font-extrabold text-green-600 mb-0.5";
-                score++;
-                scoreText.textContent = score;
-                
-                autoAdvanceTimer = setTimeout(() => {
-                    if(isChecking) goToNextCard();
-                }, 1500);
+                vocabResultMessage.innerHTML = '🎉 Chính xác!';
+                vocabResultMessage.className = 'font-extrabold py-3 rounded-xl bg-green-100 text-green-700 text-xl border border-green-200';
+                vocabCorrectAnswerDisplay.className = 'font-jp text-2xl sm:text-3xl font-extrabold text-green-600 mb-0.5';
+                vocabScore++;
+                vocabScoreText.textContent = vocabScore;
 
+                vocabAutoAdvanceTimer = setTimeout(() => {
+                    if (vocabIsChecking && activeMainTab === 'vocab') goToNextVocabCard();
+                }, 1500);
             } else {
-                resultMessage.innerHTML = "❌ Chưa đúng rồi!";
-                resultMessage.className = "font-extrabold py-3 rounded-xl bg-red-100 text-red-700 text-xl border border-red-200";
-                correctAnswerDisplay.className = "text-2xl sm:text-3xl font-extrabold text-gray-800 mb-0.5";
-                nextBtn.focus();
+                vocabResultMessage.innerHTML = '❌ Chưa đúng rồi!';
+                vocabResultMessage.className = 'font-extrabold py-3 rounded-xl bg-red-100 text-red-700 text-xl border border-red-200';
+                vocabCorrectAnswerDisplay.className = 'font-jp text-2xl sm:text-3xl font-extrabold text-gray-800 mb-0.5';
+                vocabNextBtn.focus();
             }
         }
 
-        function goToNextCard() {
-            clearTimeout(autoAdvanceTimer);
-            currentIndex++;
-            loadCard();
+        function goToNextVocabCard() {
+            clearTimeout(vocabAutoAdvanceTimer);
+            vocabIndex++;
+            loadVocabCard();
         }
 
-        btnModeQuiz.addEventListener('click', () => setStudyType('quiz'));
-        btnModeTyping.addEventListener('click', () => setStudyType('typing'));
+        vocabBtnQuiz.addEventListener('click', () => setVocabStudyType('quiz'));
+        vocabBtnTyping.addEventListener('click', () => setVocabStudyType('typing'));
+        vocabTopicSelect.addEventListener('change', initVocabApp);
+        vocabModeSelect.addEventListener('change', initVocabApp);
+        vocabCheckBtn.addEventListener('click', () => { if (!vocabIsChecking) checkVocabAnswer(); });
+        vocabNextBtn.addEventListener('click', () => { if (vocabIsChecking) goToNextVocabCard(); });
+        vocabQuizNextBtn.addEventListener('click', () => { if (vocabIsChecking) goToNextVocabCard(); });
+        vocabSpeakBtn.addEventListener('click', () => {
+            if (vocabIndex < vocabDeck.length) {
+                speakJapanese(vocabDeck[vocabIndex].jp);
+            }
+        });
 
-        checkBtn.addEventListener('click', () => {
-            if(!isChecking) checkAnswer();
-        });
-        
-        nextBtn.addEventListener('click', () => {
-            if(isChecking) goToNextCard();
+        // =========================================================================
+        // 2. PHẦN KANJI 3D (ĐẦY ĐỦ 45 CHỮ HÁN: BÀI 5, 6, 7 & 8)
+        // =========================================================================
+        const kanjiRawData = [
+            // ---------- BÀI 5 (13 chữ Hán) ----------
+            {
+                lesson: 'Bài 5', kanji: '木', hanViet: 'MỘC', on: 'モク, ボク', kun: 'き, こ',
+                meaning: 'Cây', speech: 'き',
+                compounds: [
+                    { word: '木', hira: 'き', romaji: 'ki', meaning: 'Cây' }
+                ]
+            },
+            {
+                lesson: 'Bài 5', kanji: '森', hanViet: 'SÂM', on: 'シン', kun: 'もり',
+                meaning: 'Rừng', speech: 'もり',
+                compounds: [
+                    { word: '森', hira: 'もり', romaji: 'mori', meaning: 'Rừng' }
+                ]
+            },
+            {
+                lesson: 'Bài 5', kanji: '島', hanViet: 'ĐẢO', on: 'トウ', kun: 'しま',
+                meaning: 'Hòn đảo', speech: 'しま',
+                compounds: [
+                    { word: '島', hira: 'しま', romaji: 'shima', meaning: 'Hòn đảo' }
+                ]
+            },
+            {
+                lesson: 'Bài 5', kanji: '自', hanViet: 'TỰ', on: 'ジ, キ', kun: 'みずか.ら',
+                meaning: 'Tự bản thân', speech: 'みずから',
+                compounds: [
+                    { word: '自然', hira: 'しぜん', romaji: 'shizen', meaning: 'Tự nhiên, thiên nhiên' }
+                ]
+            },
+            {
+                lesson: 'Bài 5', kanji: '然', hanViet: 'NHIÊN', on: 'ゼン, ネン', kun: '',
+                meaning: 'Như vậy, tự nhiên', speech: 'しぜん',
+                compounds: [
+                    { word: '自然', hira: 'しぜん', romaji: 'shizen', meaning: 'Tự nhiên, thiên nhiên' }
+                ]
+            },
+            {
+                lesson: 'Bài 5', kanji: '船', hanViet: 'THUYỀN', on: 'セン', kun: 'ふね, ふな-',
+                meaning: 'Thuyền, tàu', speech: 'ふね',
+                compounds: [
+                    { word: '船', hira: 'ふね', romaji: 'fune', meaning: 'Thuyền, tàu thủy' }
+                ]
+            },
+            {
+                lesson: 'Bài 5', kanji: '暑', hanViet: 'THỬ', on: 'ショ', kun: 'あつ.い',
+                meaning: 'Nóng (thời tiết)', speech: 'あつい',
+                compounds: [
+                    { word: '暑い', hira: 'あつい', romaji: 'atsui', meaning: 'Nóng' },
+                    { word: '真夏', hira: 'まなつ', romaji: 'manatsu', meaning: 'Giữa hè' }
+                ]
+            },
+            {
+                lesson: 'Bài 5', kanji: '帰', hanViet: 'QUY', on: 'キ', kun: 'かえ.る, かえ.す',
+                meaning: 'Trở về', speech: 'かえる',
+                compounds: [
+                    { word: '帰ります', hira: 'かえります', romaji: 'kaerimasu', meaning: 'Trở về' },
+                    { word: '帰国', hira: 'きこく', romaji: 'kikoku', meaning: 'Về nước' }
+                ]
+            },
+            {
+                lesson: 'Bài 5', kanji: '予', hanViet: 'DỰ', on: 'ヨ, シャ', kun: '',
+                meaning: 'Trước, báo trước', speech: 'よやく',
+                compounds: [
+                    { word: '予約します', hira: 'よやくします', romaji: 'yoyakushimasu', meaning: 'Đặt trước' },
+                    { word: '予定', hira: 'よてい', romaji: 'yotei', meaning: 'Dự định' },
+                    { word: '予算', hira: 'よさん', romaji: 'yosan', meaning: 'Dự toán' }
+                ]
+            },
+            {
+                lesson: 'Bài 5', kanji: '約', hanViet: 'ƯỚC', on: 'ヤク', kun: '',
+                meaning: 'Hẹn, ước hẹn', speech: 'やくそく',
+                compounds: [
+                    { word: '予約します', hira: 'よやくします', romaji: 'yoyakushimasu', meaning: 'Đặt trước' },
+                    { word: '約束', hira: 'やくそく', romaji: 'yakusoku', meaning: 'Lời hứa, cuộc hẹn' }
+                ]
+            },
+            {
+                lesson: 'Bài 5', kanji: '運', hanViet: 'VẬN', on: 'ウン', kun: 'はこ.ぶ',
+                meaning: 'Vận chuyển, may mắn', speech: 'はこぶ',
+                compounds: [
+                    { word: '運転します', hira: 'うんてんします', romaji: 'untenshimasu', meaning: 'Lái xe' },
+                    { word: '運', hira: 'うん', romaji: 'un', meaning: 'Vận mệnh' },
+                    { word: '運動', hira: 'うんどう', romaji: 'undou', meaning: 'Vận động' }
+                ]
+            },
+            {
+                lesson: 'Bài 5', kanji: '転', hanViet: 'CHUYỂN', on: 'テン', kun: 'ころ.がる',
+                meaning: 'Xoay, chuyển động', speech: 'ころがる',
+                compounds: [
+                    { word: '運転します', hira: 'うんてんします', romaji: 'untenshimasu', meaning: 'Lái xe' },
+                    { word: '転びます', hira: 'ころびます', romaji: 'korobimasu', meaning: 'Ngã' },
+                    { word: '運転手', hira: 'うんてんしゅ', romaji: 'untenshu', meaning: 'Tài xế' },
+                    { word: '自転車', hira: 'じてんしゃ', romaji: 'jitensha', meaning: 'Xe đạp' }
+                ]
+            },
+            {
+                lesson: 'Bài 5', kanji: '中', hanViet: 'TRUNG', on: 'チュウ', kun: 'なか',
+                meaning: 'Ở giữa, trong', speech: 'なか',
+                compounds: [
+                    { word: '旅行中', hira: 'りょこうちゅう', romaji: 'ryokouchuu', meaning: 'Trong chuyến du lịch' }
+                ]
+            },
+
+            // ---------- BÀI 6 (12 chữ Hán) ----------
+            {
+                lesson: 'Bài 6', kanji: '観', hanViet: 'QUAN', on: 'カン', kun: 'み.る',
+                meaning: 'Quan sát, xem', speech: 'みる',
+                compounds: [
+                    { word: '観光地', hira: 'かんこうち', romaji: 'kankouchi', meaning: 'Điểm tham quan du lịch' },
+                    { word: '見ます', hira: 'みます', romaji: 'mimasu', meaning: 'Nhìn, xem' }
+                ]
+            },
+            {
+                lesson: 'Bài 6', kanji: '光', hanViet: 'QUANG', on: 'コウ', kun: 'ひかり, ひか.る',
+                meaning: 'Ánh sáng, cảnh trí', speech: 'ひかり',
+                compounds: [
+                    { word: '観光地', hira: 'かんこうち', romaji: 'kankouchi', meaning: 'Điểm tham quan du lịch' },
+                    { word: '光ります', hira: 'ひかります', romaji: 'hikarimasu', meaning: 'Tỏa sáng' },
+                    { word: '光', hira: 'ひかり', romaji: 'hikari', meaning: 'Ánh sáng' },
+                    { word: '観光', hira: 'かんこう', romaji: 'kankou', meaning: 'Tham quan, du lịch' }
+                ]
+            },
+            {
+                lesson: 'Bài 6', kanji: '女', hanViet: 'NỮ', on: 'ジョ, ニョ', kun: 'おんな',
+                meaning: 'Nữ giới, phụ nữ', speech: 'おんな',
+                compounds: [
+                    { word: '女性', hira: 'じょせい', romaji: 'josei', meaning: 'Phụ nữ, nữ giới' }
+                ]
+            },
+            {
+                lesson: 'Bài 6', kanji: '男', hanViet: 'NAM', on: 'ダン, ナン', kun: 'おとこ',
+                meaning: 'Nam giới, đàn ông', speech: 'おとこ',
+                compounds: [
+                    { word: '男性', hira: 'だんせい', romaji: 'dansei', meaning: 'Đàn ông, nam giới' }
+                ]
+            },
+            {
+                lesson: 'Bài 6', kanji: '性', hanViet: 'TÍNH', on: 'セイ, ショウ', kun: '',
+                meaning: 'Giới tính, tính chất', speech: 'せいかく',
+                compounds: [
+                    { word: '性格', hira: 'せいかく', romaji: 'seikaku', meaning: 'Tính cách' }
+                ]
+            },
+            {
+                lesson: 'Bài 6', kanji: '動', hanViet: 'ĐỘNG', on: 'ドウ', kun: 'うご.く',
+                meaning: 'Chuyển động, hoạt động', speech: 'うごく',
+                compounds: [
+                    { word: '動物', hira: 'どうぶつ', romaji: 'doubutsu', meaning: 'Động vật' },
+                    { word: '荷物', hira: 'にもつ', romaji: 'nimotsu', meaning: 'Hành lý' },
+                    { word: '動きます', hira: 'うごきます', romaji: 'ugokimasu', meaning: 'Chuyển động, hoạt động' },
+                    { word: '活動', hira: 'かつどう', romaji: 'katsudou', meaning: 'Hoạt động' },
+                    { word: '運動会', hira: 'うんどうかい', romaji: 'undoukai', meaning: 'Hội thao' },
+                    { word: '動作', hira: 'どうさ', romaji: 'dousa', meaning: 'Động tác' },
+                    { word: '動物園', hira: 'どうぶつえん', romaji: 'doubutsuen', meaning: 'Sở thú' }
+                ]
+            },
+            {
+                lesson: 'Bài 6', kanji: '空', hanViet: 'KHÔNG', on: 'クウ', kun: 'そら, あ.く',
+                meaning: 'Bầu trời, trống rỗng', speech: 'そら',
+                compounds: [
+                    { word: '空気', hira: 'くうき', romaji: 'kuuki', meaning: 'Không khí' }
+                ]
+            },
+            {
+                lesson: 'Bài 6', kanji: '料', hanViet: 'LIỆU', on: 'リョウ', kun: '',
+                meaning: 'Nguyên liệu, lệ phí', speech: 'りょうきん',
+                compounds: [
+                    { word: '料金', hira: 'りょうきん', romaji: 'ryoukin', meaning: 'Chi phí, tiền phí' },
+                    { word: '無料', hira: 'むりょう', romaji: 'muryou', meaning: 'Miễn phí' },
+                    { word: '入場料', hira: 'にゅうじょうりょう', romaji: 'nyuujouryou', meaning: 'Phí vào cửa' }
+                ]
+            },
+            {
+                lesson: 'Bài 6', kanji: '無', hanViet: 'VÔ', on: 'ム, ブ', kun: 'な.い',
+                meaning: 'Không có', speech: 'ない',
+                compounds: [
+                    { word: '無料', hira: 'むりょう', romaji: 'muryou', meaning: 'Miễn phí' },
+                    { word: '無い', hira: 'ない', romaji: 'nai', meaning: 'Không có' },
+                    { word: '無口', hira: 'むくち', romaji: 'mukuchi', meaning: 'Ít nói' }
+                ]
+            },
+            {
+                lesson: 'Bài 6', kanji: '明', hanViet: 'MINH', on: 'メイ, ミョウ', kun: 'あか.るい',
+                meaning: 'Sáng sủa, rõ ràng', speech: 'あかるい',
+                compounds: [
+                    { word: '明るい', hira: 'あかるい', romaji: 'akarui', meaning: 'Sáng sủa' },
+                    { word: '明日', hira: 'あした', romaji: 'ashita', meaning: 'Ngày mai' },
+                    { word: '説明', hira: 'せつめい', romaji: 'setsumei', meaning: 'Giải thích (thuyết minh)' },
+                    { word: '明確', hira: 'めいかく', romaji: 'meikaku', meaning: 'Tường minh, rõ ràng' }
+                ]
+            },
+            {
+                lesson: 'Bài 6', kanji: '便', hanViet: 'TIỆN', on: 'ベン, ビン', kun: 'たよ.り',
+                meaning: 'Tiện lợi, thư từ', speech: 'べんり',
+                compounds: [
+                    { word: '便利', hira: 'べんり', romaji: 'benri', meaning: 'Tiện lợi' },
+                    { word: '不便', hira: 'ふべん', romaji: 'fuben', meaning: 'Bất tiện' }
+                ]
+            },
+            {
+                lesson: 'Bài 6', kanji: '利', hanViet: 'LỢI', on: 'リ', kun: 'き.く',
+                meaning: 'Lợi ích, sắc bén', speech: 'りよう',
+                compounds: [
+                    { word: '便利', hira: 'べんり', romaji: 'benri', meaning: 'Tiện lợi' },
+                    { word: '利用', hira: 'りよう', romaji: 'riyou', meaning: 'Sử dụng, tận dụng' },
+                    { word: '利益', hira: 'りえき', romaji: 'rieki', meaning: 'Lợi nhuận' }
+                ]
+            },
+
+            // ---------- BÀI 7 (13 chữ Hán) ----------
+            {
+                lesson: 'Bài 7', kanji: '受', hanViet: 'THỤ', on: 'ジュ', kun: 'う.ける',
+                meaning: 'Nhận, tiếp nhận', speech: 'うける',
+                compounds: [
+                    { word: '受付', hira: 'うけつけ', romaji: 'uketsuke', meaning: 'Bàn tiếp nhận, lễ tân' },
+                    { word: '受けます', hira: 'うけます', romaji: 'ukemasu', meaning: 'Tiếp nhận, tham dự, tham gia, thi thố' },
+                    { word: '受かります', hira: 'うかります', romaji: 'ukarimasu', meaning: 'Đỗ (đỗ đạt)' }
+                ]
+            },
+            {
+                lesson: 'Bài 7', kanji: '付', hanViet: 'PHÓ', on: 'フ', kun: 'つ.ける, つ.く',
+                meaning: 'Giao, gắn vào', speech: 'つける',
+                compounds: [
+                    { word: '受付', hira: 'うけつけ', romaji: 'uketsuke', meaning: 'Bàn tiếp nhận, lễ tân' },
+                    { word: '付けます', hira: 'つけます', romaji: 'tsukemasu', meaning: 'Đính vào, gắn vào, thêm vào' }
+                ]
+            },
+            {
+                lesson: 'Bài 7', kanji: '広', hanViet: 'QUẢNG', on: 'コウ', kun: 'ひろ.い',
+                meaning: 'Rộng lớn', speech: 'ひろい',
+                compounds: [
+                    { word: '広場', hira: 'ひろば', romaji: 'hiroba', meaning: 'Quảng trường, sân rộng' },
+                    { word: '広げます', hira: 'ひろげます', romaji: 'hirogemasu', meaning: 'Làm rộng ra, mở rộng' },
+                    { word: '広がります', hira: 'ひろがります', romaji: 'hirogarimasu', meaning: 'Rộng ra, được mở rộng ra' },
+                    { word: '広告', hira: 'こうこく', romaji: 'koukoku', meaning: 'Quảng cáo' }
+                ]
+            },
+            {
+                lesson: 'Bài 7', kanji: '場', hanViet: 'TRÀNG/TRƯỜNG', on: 'ジョウ', kun: 'ば',
+                meaning: 'Nơi chốn, địa điểm', speech: 'ば',
+                compounds: [
+                    { word: '広場', hira: 'ひろば', romaji: 'hiroba', meaning: 'Quảng trường' },
+                    { word: '会場', hira: 'かいじょう', romaji: 'kaijou', meaning: 'Hội trường' },
+                    { word: '工場', hira: 'こうじょう', romaji: 'koujou', meaning: 'Nhà máy, công xưởng' }
+                ]
+            },
+            {
+                lesson: 'Bài 7', kanji: '問', hanViet: 'VẤN', on: 'モン', kun: 'と.う',
+                meaning: 'Hỏi, câu hỏi', speech: 'とう',
+                compounds: [
+                    { word: '問題', hira: 'もんだい', romaji: 'mondai', meaning: 'Vấn đề, câu hỏi' },
+                    { word: '問います', hira: 'といます', romaji: 'toimasu', meaning: 'Hỏi, chất vấn' },
+                    { word: '質問', hira: 'しつもん', romaji: 'shitsumon', meaning: 'Câu hỏi' }
+                ]
+            },
+            {
+                lesson: 'Bài 7', kanji: '題', hanViet: 'ĐỀ', on: 'ダイ', kun: '',
+                meaning: 'Chủ đề, tiêu đề', speech: 'もんだい',
+                compounds: [
+                    { word: '問題', hira: 'もんだい', romaji: 'mondai', meaning: 'Vấn đề (problem)' },
+                    { word: '宿題', hira: 'しゅくだい', romaji: 'shukudai', meaning: 'Bài tập về nhà' }
+                ]
+            },
+            {
+                lesson: 'Bài 7', kanji: '同', hanViet: 'ĐỒNG', on: 'ドウ', kun: 'おな.じ',
+                meaning: 'Cùng, giống nhau', speech: 'おなじ',
+                compounds: [
+                    { word: '同じ', hira: 'おなじ', romaji: 'onaji', meaning: 'Giống nhau' },
+                    { word: '同意', hira: 'どうい', romaji: 'doui', meaning: 'Đồng ý' },
+                    { word: '同一', hira: 'どういつ', romaji: 'douitsu', meaning: 'Đồng nhất, cùng một' }
+                ]
+            },
+            {
+                lesson: 'Bài 7', kanji: '集', hanViet: 'TẬP', on: 'シュウ', kun: 'あつ.まる, あつ.める',
+                meaning: 'Tập hợp, gom lại', speech: 'あつまる',
+                compounds: [
+                    { word: '集まります', hira: 'あつまります', romaji: 'atsumarimasu', meaning: 'Tập trung, tập hợp' },
+                    { word: '集めます', hira: 'あつめます', romaji: 'atsumemasu', meaning: 'Tập hợp, thu thập (tha động từ)' },
+                    { word: '募集', hira: 'ぼしゅう', romaji: 'boshuu', meaning: 'Tuyển dụng, chiêu mộ' },
+                    { word: '集中します', hira: 'しゅうちゅうします', romaji: 'shuuchuushimasu', meaning: 'Tập trung' }
+                ]
+            },
+            {
+                lesson: 'Bài 7', kanji: '始', hanViet: 'THỦY', on: 'シ', kun: 'はじ.まる, はじ.める',
+                meaning: 'Bắt đầu', speech: 'はじまる',
+                compounds: [
+                    { word: '始まります', hira: 'はじまります', romaji: 'hajimarimasu', meaning: 'Được bắt đầu' },
+                    { word: '始めます', hira: 'はじめます', romaji: 'hajimemasu', meaning: 'Bắt đầu' },
+                    { word: '年始', hira: 'ねんし', romaji: 'nenshi', meaning: 'Đầu năm' }
+                ]
+            },
+            {
+                lesson: 'Bài 7', kanji: '終', hanViet: 'CHUNG', on: 'シュウ', kun: 'お.わる, お.える',
+                meaning: 'Kết thúc, xong', speech: 'おわる',
+                compounds: [
+                    { word: '終わります', hira: 'おわります', romaji: 'owarimasu', meaning: 'Kết thúc (chấm dứt)' },
+                    { word: '終えます', hira: 'おえます', romaji: 'oemasu', meaning: 'Kết thúc, hoàn thành (tha động từ)' },
+                    { word: '終了', hira: 'しゅうりょう', romaji: 'shuuryou', meaning: 'Kết thúc, hoàn thành (theo giai đoạn)' }
+                ]
+            },
+            {
+                lesson: 'Bài 7', kanji: '中', hanViet: 'TRUNG', on: 'チュウ', kun: 'なか',
+                meaning: 'Ở giữa, trong, hoãn', speech: 'ちゅうし',
+                compounds: [
+                    { word: '中止します', hira: 'ちゅうしします', romaji: 'chuushishimasu', meaning: 'Hủy bỏ, tạm dừng' }
+                ]
+            },
+            {
+                lesson: 'Bài 7', kanji: '止', hanViet: 'CHỈ', on: 'シ', kun: 'と.まる, と.める',
+                meaning: 'Dừng lại', speech: 'とまる',
+                compounds: [
+                    { word: '中止します', hira: 'ちゅうしします', romaji: 'chuushishimasu', meaning: 'Hủy bỏ, tạm dừng' },
+                    { word: '～を止めます', hira: '～をとめます', romaji: '~ o tomemasu', meaning: 'Dừng cái gì đó lại (tha động từ)' },
+                    { word: '～が止まります', hira: '～がとまります', romaji: '~ ga tomarimasu', meaning: 'Cái gì đó dừng lại (tự động từ)' },
+                    { word: '中止', hira: 'ちゅうし', romaji: 'chuushi', meaning: 'Dừng, hủy bỏ, hoãn lại' },
+                    { word: '禁止', hira: 'きんし', romaji: 'kinshi', meaning: 'Cấm' }
+                ]
+            },
+            {
+                lesson: 'Bài 7', kanji: '教', hanViet: 'GIÁO', on: 'キョウ', kun: 'おし.える, おそ.わる',
+                meaning: 'Dạy bảo, giáo dục', speech: 'おしえる',
+                compounds: [
+                    { word: '教えます', hira: 'おしえます', romaji: 'oshiemasu', meaning: 'Dạy, chỉ bảo' },
+                    { word: '教わります', hira: 'おそわります', romaji: 'osowarimasu', meaning: 'Được chỉ dạy, học hỏi từ ai' },
+                    { word: '教師', hira: 'きょうし', romaji: 'kyoushi', meaning: 'Giáo viên' },
+                    { word: '教会', hira: 'きょうかい', romaji: 'kyoukai', meaning: 'Nhà thờ (giáo hội)' },
+                    { word: '仏教', hira: 'ぶっきょう', romaji: 'bukkyou', meaning: 'Phật giáo' }
+                ]
+            },
+
+            // ---------- BÀI 8 (7 chữ Hán) ----------
+            {
+                lesson: 'Bài 8', kanji: '祭', hanViet: 'TẾ', on: 'サイ', kun: 'まつ.り, まつ.る',
+                meaning: 'Lễ hội, cúng tế', speech: 'まつり',
+                compounds: [
+                    { word: '祭り', hira: 'まつり', romaji: 'matsuri', meaning: 'Lễ hội' },
+                    { word: '日本祭', hira: 'にほんまつり', romaji: 'nihonmatsuri', meaning: 'Lễ hội Nhật Bản' }
+                ]
+            },
+            {
+                lesson: 'Bài 8', kanji: '参', hanViet: 'THAM', on: 'サン', kun: 'まい.る',
+                meaning: 'Tham gia, đến', speech: 'まいる',
+                compounds: [
+                    { word: '参加者', hira: 'さんかしゃ', romaji: 'sankasha', meaning: 'Người tham gia' },
+                    { word: '参ります', hira: 'まいります', romaji: 'mairimasu', meaning: 'Thăm, đi, đến (khiêm nhường ngữ của 行きます / 来ます)' }
+                ]
+            },
+            {
+                lesson: 'Bài 8', kanji: '加', hanViet: 'GIA', on: 'カ', kun: 'くわ.える, くわ.わる',
+                meaning: 'Thêm vào, gia nhập', speech: 'くわえる',
+                compounds: [
+                    { word: '参加者', hira: 'さんかしゃ', romaji: 'sankasha', meaning: 'Người tham gia' },
+                    { word: '参加します', hira: 'さんかします', romaji: 'sankashimasu', meaning: 'Tham gia' },
+                    { word: '加工', hira: 'かこう', romaji: 'kakou', meaning: 'Gia công' }
+                ]
+            },
+            {
+                lesson: 'Bài 8', kanji: '者', hanViet: 'GIẢ', on: 'シャ', kun: 'もの',
+                meaning: 'Người', speech: 'もの',
+                compounds: [
+                    { word: '参加者', hira: 'さんかしゃ', romaji: 'sankasha', meaning: 'Người tham gia' },
+                    { word: '若者', hira: 'わかもの', romaji: 'wakamono', meaning: 'Người trẻ' },
+                    { word: '研究者', hira: 'けんきゅうしゃ', romaji: 'kenkyuusha', meaning: 'Nhà nghiên cứu' }
+                ]
+            },
+            {
+                lesson: 'Bài 8', kanji: '急', hanViet: 'CẤP', on: 'キュウ', kun: 'いそ.ぐ',
+                meaning: 'Vội, gấp', speech: 'いそぐ',
+                compounds: [
+                    { word: '急ぎます', hira: 'いそぎます', romaji: 'isogimasu', meaning: 'Vội vàng, khẩn trương' },
+                    { word: '救急車', hira: 'きゅうきゅうしゃ', romaji: 'kyuukyuusha', meaning: 'Xe cấp cứu' }
+                ]
+            },
+            {
+                lesson: 'Bài 8', kanji: '決', hanViet: 'QUYẾT', on: 'ケツ', kun: 'き.める, き.まる',
+                meaning: 'Quyết định', speech: 'きめる',
+                compounds: [
+                    { word: '決めます', hira: 'きめます', romaji: 'kimemasu', meaning: 'Quyết định' },
+                    { word: '決意', hira: 'けつい', romaji: 'ketsui', meaning: 'Ý chí, quyết tâm' },
+                    { word: '決心', hira: 'けっしん', romaji: 'kesshin', meaning: 'Quyết tâm' }
+                ]
+            },
+            {
+                lesson: 'Bài 8', kanji: '知', hanViet: 'TRI', on: 'チ', kun: 'し.る',
+                meaning: 'Biết, hiểu biết', speech: 'しる',
+                compounds: [
+                    { word: '知ります', hira: 'しります', romaji: 'shirimasu', meaning: 'Biết' },
+                    { word: 'お知らせ', hira: 'おしらせ', romaji: 'oshirase', meaning: 'Thông báo' },
+                    { word: '知識', hira: 'ちしき', romaji: 'chishiki', meaning: 'Tri thức, kiến thức' },
+                    { word: '知り合い', hira: 'しりあい', romaji: 'shiriai', meaning: 'Người quen' }
+                ]
+            }
+        ];
+
+        let kanjiLesson = 'Bài 8';
+        let kanjiCardType = 'kanji';
+        let kanjiDeck = [];
+        let kanjiIndex = 0;
+        let kanjiIsShuffled = false;
+        let kanjiIsTableView = false;
+
+        const kanjiLessonSelect = document.getElementById('kanjiLessonSelect');
+        const kanjiCardTypeSelect = document.getElementById('kanjiCardTypeSelect');
+        const kanjiCurrentIndexEl = document.getElementById('kanjiCurrentIndex');
+        const kanjiTotalCardsEl = document.getElementById('kanjiTotalCards');
+        const kanjiBtnShuffle = document.getElementById('kanjiBtnShuffle');
+        const kanjiShuffleLabel = document.getElementById('kanjiShuffleLabel');
+        const kanjiBtnToggleTable = document.getElementById('kanjiBtnToggleTable');
+        const kanjiTableLabel = document.getElementById('kanjiTableLabel');
+        const kanjiFlashcardView = document.getElementById('kanjiFlashcardView');
+        const kanjiTableView = document.getElementById('kanjiTableView');
+        const kanjiTableTitle = document.getElementById('kanjiTableTitle');
+        const kanjiTableList = document.getElementById('kanjiTableList');
+        const kanjiFlashcardScene = document.getElementById('kanjiFlashcardScene');
+        const kanjiFlashcard = document.getElementById('kanjiFlashcard');
+        const kanjiFrontBadge = document.getElementById('kanjiFrontBadge');
+        const kanjiBackBadge = document.getElementById('kanjiBackBadge');
+        const kanjiFrontMainText = document.getElementById('kanjiFrontMainText');
+        const kanjiBtnSpeakFront = document.getElementById('kanjiBtnSpeakFront');
+        const kanjiBtnSpeakBack = document.getElementById('kanjiBtnSpeakBack');
+        const kanjiBackKanjiContent = document.getElementById('kanjiBackKanjiContent');
+        const kanjiBackCompoundContent = document.getElementById('kanjiBackCompoundContent');
+        const kanjiSmallChar = document.getElementById('kanjiSmallChar');
+        const kanjiHanViet = document.getElementById('kanjiHanViet');
+        const kanjiMeaning = document.getElementById('kanjiMeaning');
+        const kanjiOn = document.getElementById('kanjiOn');
+        const kanjiKun = document.getElementById('kanjiKun');
+        const kanjiCompoundCount = document.getElementById('kanjiCompoundCount');
+        const kanjiCompoundList = document.getElementById('kanjiCompoundList');
+        const kanjiCompoundMeaning = document.getElementById('kanjiCompoundMeaning');
+        const kanjiCompoundHiragana = document.getElementById('kanjiCompoundHiragana');
+        const kanjiCompoundRomaji = document.getElementById('kanjiCompoundRomaji');
+        const kanjiCompoundRef = document.getElementById('kanjiCompoundRef');
+        const kanjiBtnPrev = document.getElementById('kanjiBtnPrev');
+        const kanjiBtnNext = document.getElementById('kanjiBtnNext');
+
+        function getKanjiCards(lesson) {
+            const list = lesson === 'all' ? kanjiRawData : kanjiRawData.filter(item => item.lesson === lesson);
+            return list.map(item => ({ type: 'kanji', ...item }));
+        }
+
+        function getDeduplicatedCompoundCards(lesson) {
+            const list = lesson === 'all' ? kanjiRawData : kanjiRawData.filter(item => item.lesson === lesson);
+            const map = new Map();
+
+            list.forEach(item => {
+                item.compounds.forEach(comp => {
+                    const key = `${item.lesson}__${comp.word}`;
+                    if (!map.has(key)) {
+                        map.set(key, {
+                            type: 'compound',
+                            lesson: item.lesson,
+                            word: comp.word,
+                            hira: comp.hira,
+                            romaji: comp.romaji,
+                            meaning: comp.meaning,
+                            sourceKanjis: [item.kanji],
+                            sourceHanViets: [item.hanViet]
+                        });
+                    } else {
+                        const existing = map.get(key);
+                        if (!existing.sourceKanjis.includes(item.kanji)) {
+                            existing.sourceKanjis.push(item.kanji);
+                            existing.sourceHanViets.push(item.hanViet);
+                        }
+                        if (comp.meaning && !existing.meaning.toLowerCase().includes(comp.meaning.toLowerCase()) && !comp.meaning.toLowerCase().includes(existing.meaning.toLowerCase())) {
+                            existing.meaning += ' / ' + comp.meaning;
+                        }
+                    }
+                });
+            });
+
+            return Array.from(map.values()).map(entry => ({
+                ...entry,
+                kanjiRef: `${entry.sourceKanjis.join('・')} (${entry.sourceHanViets.join('・')})`
+            }));
+        }
+
+        function updateKanjiMetaAndHeader() {
+            const kanjiCount = getKanjiCards(kanjiLesson).length;
+            const compoundCount = getDeduplicatedCompoundCards(kanjiLesson).length;
+            const totalCount = kanjiCount + compoundCount;
+
+            kanjiCardTypeSelect.options[0].textContent = `Chữ Hán đơn (${kanjiCount})`;
+            kanjiCardTypeSelect.options[1].textContent = `Từ ghép (${compoundCount})`;
+            kanjiCardTypeSelect.options[2].textContent = `Tất cả (${totalCount})`;
+
+            if (activeMainTab === 'kanji') {
+                const lessonText = kanjiLesson === 'all' ? 'Bài 5, 6, 7 & 8' : kanjiLesson;
+                mainHeaderSubtitle.textContent = kanjiIsShuffled
+                    ? `Kanji • ${lessonText} • Lật thẻ 3D • Xáo trộn`
+                    : `Kanji • ${lessonText} • Lật thẻ 3D`;
+            }
+        }
+
+        function buildKanjiDeck() {
+            let cards = [];
+            if (kanjiCardType === 'kanji') {
+                cards = getKanjiCards(kanjiLesson);
+            } else if (kanjiCardType === 'compound') {
+                cards = getDeduplicatedCompoundCards(kanjiLesson);
+            } else {
+                cards = [...getKanjiCards(kanjiLesson), ...getDeduplicatedCompoundCards(kanjiLesson)];
+            }
+
+            kanjiDeck = kanjiIsShuffled ? shuffleArray(cards) : cards;
+            kanjiIndex = 0;
+            updateKanjiMetaAndHeader();
+            renderKanjiCard();
+            if (kanjiIsTableView) renderKanjiTable();
+        }
+
+        function resetKanjiFace() {
+            kanjiFlashcard.classList.remove('is-flipped');
+        }
+
+        function renderKanjiCard() {
+            if (kanjiDeck.length === 0) return;
+            const card = kanjiDeck[kanjiIndex];
+
+            kanjiCurrentIndexEl.textContent = kanjiIndex + 1;
+            kanjiTotalCardsEl.textContent = kanjiDeck.length;
+            kanjiBtnPrev.disabled = kanjiIndex === 0;
+            kanjiBtnNext.disabled = kanjiIndex === kanjiDeck.length - 1;
+
+            if (card.type === 'kanji') {
+                kanjiFrontBadge.textContent = `Chữ Hán • ${card.lesson}`;
+                kanjiBackBadge.textContent = `Chữ Hán • ${card.lesson}`;
+                kanjiFrontMainText.textContent = card.kanji;
+                kanjiFrontMainText.className = 'font-jp text-8xl font-bold text-gray-800 text-center leading-tight';
+
+                kanjiBackKanjiContent.classList.remove('hidden');
+                kanjiBackKanjiContent.classList.add('flex');
+                kanjiBackCompoundContent.classList.add('hidden');
+                kanjiBackCompoundContent.classList.remove('flex');
+
+                kanjiSmallChar.textContent = card.kanji;
+                kanjiHanViet.textContent = card.hanViet;
+                kanjiMeaning.textContent = card.meaning;
+                kanjiOn.textContent = card.on || '—';
+                kanjiKun.textContent = card.kun || '—';
+                kanjiCompoundCount.textContent = `${card.compounds.length} từ`;
+
+                kanjiCompoundList.innerHTML = '';
+                card.compounds.forEach(c => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-start justify-between gap-2 bg-blue-50/60 hover:bg-blue-50 rounded-lg px-2.5 py-1.5 transition';
+                    li.innerHTML = `
+                        <div class="leading-snug">
+                            <span class="font-jp font-bold text-gray-800">${c.word}</span>
+                            <span class="font-jp text-blue-600 text-[11px] font-medium ml-1">(${c.hira})</span>
+                            <span class="text-gray-600 block text-[11px] sm:text-xs">${c.meaning}</span>
+                        </div>
+                        <button type="button" class="speak-comp-btn shrink-0 p-1 rounded-md text-blue-500 hover:bg-blue-100 transition" title="Nghe từ này">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/>
+                            </svg>
+                        </button>
+                    `;
+                    li.querySelector('.speak-comp-btn').addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        speakJapanese(c.hira || c.word);
+                    });
+                    kanjiCompoundList.appendChild(li);
+                });
+            } else {
+                kanjiFrontBadge.textContent = `Từ ghép • ${card.lesson}`;
+                kanjiBackBadge.textContent = `Từ ghép • ${card.lesson}`;
+                kanjiFrontMainText.textContent = card.word;
+                const wordLen = card.word.length;
+                const sizeClass = wordLen <= 3 ? 'text-5xl sm:text-6xl' : wordLen <= 5 ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-4xl';
+                kanjiFrontMainText.className = `font-jp ${sizeClass} font-bold text-gray-800 text-center leading-tight break-words`;
+
+                kanjiBackKanjiContent.classList.add('hidden');
+                kanjiBackKanjiContent.classList.remove('flex');
+                kanjiBackCompoundContent.classList.remove('hidden');
+                kanjiBackCompoundContent.classList.add('flex');
+
+                kanjiCompoundMeaning.textContent = card.meaning;
+                kanjiCompoundHiragana.textContent = card.hira;
+                kanjiCompoundRomaji.textContent = card.romaji.toUpperCase();
+                kanjiCompoundRef.textContent = card.kanjiRef;
+            }
+        }
+
+        function renderKanjiTable() {
+            kanjiTableList.innerHTML = '';
+            const lessonLabel = kanjiLesson === 'all' ? 'Bài 5, 6, 7 & 8' : kanjiLesson;
+            const typeLabel = kanjiCardType === 'kanji' ? 'Chữ Hán' : kanjiCardType === 'compound' ? 'Từ ghép' : 'Tất cả';
+            kanjiTableTitle.textContent = `${typeLabel} • ${lessonLabel} (${kanjiDeck.length})`;
+
+            kanjiDeck.forEach((card, idx) => {
+                const row = document.createElement('div');
+                row.className = 'p-3 bg-gray-50 hover:bg-blue-50 border border-gray-200 hover:border-blue-200 rounded-xl cursor-pointer transition flex items-center justify-between gap-3';
+
+                if (card.type === 'kanji') {
+                    row.innerHTML = `
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-12 h-12 rounded-xl bg-white border border-gray-200 flex items-center justify-center font-jp text-2xl font-bold text-gray-800 shrink-0 shadow-sm">${card.kanji}</div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-xs font-extrabold text-blue-600 uppercase">${card.hanViet}</span>
+                                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-gray-200/80 text-gray-600 font-semibold">${card.lesson}</span>
+                                </div>
+                                <div class="text-sm font-bold text-gray-800 truncate">${card.meaning}</div>
+                                <div class="font-jp text-[11px] text-gray-500 truncate">On: ${card.on || '—'} • Kun: ${card.kun || '—'}</div>
+                            </div>
+                        </div>
+                        <span class="text-blue-400 text-xs font-bold shrink-0">➔</span>
+                    `;
+                } else {
+                    row.innerHTML = `
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="font-jp text-base font-bold text-gray-800">${card.word}</span>
+                                <span class="font-jp text-xs text-blue-600 font-medium">(${card.hira})</span>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 font-semibold">${card.lesson}</span>
+                            </div>
+                            <div class="text-xs sm:text-sm text-gray-600 font-medium mt-0.5">${card.meaning}</div>
+                        </div>
+                        <span class="text-blue-400 text-xs font-bold shrink-0">➔</span>
+                    `;
+                }
+
+                row.addEventListener('click', () => {
+                    kanjiIndex = idx;
+                    kanjiIsTableView = false;
+                    updateKanjiViewMode();
+                    resetKanjiFace();
+                    renderKanjiCard();
+                });
+
+                kanjiTableList.appendChild(row);
+            });
+        }
+
+        function updateKanjiViewMode() {
+            if (kanjiIsTableView) {
+                kanjiFlashcardView.classList.add('hidden');
+                kanjiTableView.classList.remove('hidden');
+                kanjiTableLabel.textContent = 'Xem thẻ';
+                kanjiBtnToggleTable.className = 'flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition active:scale-[0.98]';
+                renderKanjiTable();
+            } else {
+                kanjiTableView.classList.add('hidden');
+                kanjiFlashcardView.classList.remove('hidden');
+                kanjiTableLabel.textContent = 'Xem bảng';
+                kanjiBtnToggleTable.className = 'flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold border border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100 transition active:scale-[0.98]';
+            }
+        }
+
+        function navigateKanji(delta) {
+            const nextIdx = kanjiIndex + delta;
+            if (nextIdx < 0 || nextIdx >= kanjiDeck.length) return;
+            const wasFlipped = kanjiFlashcard.classList.contains('is-flipped');
+            resetKanjiFace();
+            setTimeout(() => {
+                kanjiIndex = nextIdx;
+                renderKanjiCard();
+            }, wasFlipped ? 160 : 0);
+        }
+
+        function speakCurrentKanjiCard(e) {
+            if (e) e.stopPropagation();
+            if (kanjiDeck.length === 0) return;
+            const card = kanjiDeck[kanjiIndex];
+            speakJapanese(card.type === 'kanji' ? (card.speech || card.kanji) : (card.hira || card.word));
+        }
+
+        kanjiLessonSelect.addEventListener('change', (e) => {
+            kanjiLesson = e.target.value;
+            resetKanjiFace();
+            setTimeout(buildKanjiDeck, 150);
         });
 
-        quizNextBtn.addEventListener('click', () => {
-            if(isChecking) goToNextCard();
+        kanjiCardTypeSelect.addEventListener('change', (e) => {
+            kanjiCardType = e.target.value;
+            resetKanjiFace();
+            setTimeout(buildKanjiDeck, 150);
         });
+
+        kanjiBtnShuffle.addEventListener('click', () => {
+            kanjiIsShuffled = !kanjiIsShuffled;
+            if (kanjiIsShuffled) {
+                kanjiBtnShuffle.className = 'flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition active:scale-[0.98]';
+                kanjiShuffleLabel.textContent = 'Đã trộn';
+                showToast('Đã bật chế độ xáo trộn thẻ Kanji');
+            } else {
+                kanjiBtnShuffle.className = 'flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold border border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100 transition active:scale-[0.98]';
+                kanjiShuffleLabel.textContent = 'Xáo trộn';
+                showToast('Đã trở về thứ tự tuần tự');
+            }
+            resetKanjiFace();
+            setTimeout(buildKanjiDeck, 150);
+        });
+
+        kanjiBtnToggleTable.addEventListener('click', () => {
+            kanjiIsTableView = !kanjiIsTableView;
+            updateKanjiViewMode();
+        });
+
+        kanjiFlashcardScene.addEventListener('click', () => {
+            kanjiFlashcard.classList.toggle('is-flipped');
+        });
+
+        kanjiBtnSpeakFront.addEventListener('click', speakCurrentKanjiCard);
+        kanjiBtnSpeakBack.addEventListener('click', speakCurrentKanjiCard);
+        kanjiBtnPrev.addEventListener('click', () => navigateKanji(-1));
+        kanjiBtnNext.addEventListener('click', () => navigateKanji(1));
+
+        // Vuốt ngang trên điện thoại cho thẻ Kanji
+        let touchStartX = 0;
+        let touchStartY = 0;
+        kanjiFlashcardScene.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].clientX;
+            touchStartY = e.changedTouches[0].clientY;
+        }, { passive: true });
+
+        kanjiFlashcardScene.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+                if (dx < 0) navigateKanji(1);
+                else navigateKanji(-1);
+            }
+        }, { passive: true });
+
+        // =========================================================================
+        // 3. CHUYỂN ĐỔI TAB CHÍNH (TỪ VỰNG <-> KANJI) & PHÍM TẮT TOÀN CỤC
+        // =========================================================================
+        function switchMainTab(tab) {
+            activeMainTab = tab;
+            clearTimeout(vocabAutoAdvanceTimer);
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+            if (tab === 'vocab') {
+                tabBtnVocab.className = 'py-2 px-3 rounded-lg text-sm font-bold transition-all bg-white text-blue-700 shadow-sm flex items-center justify-center gap-1.5';
+                tabBtnKanji.className = 'py-2 px-3 rounded-lg text-sm font-bold transition-all text-blue-100 hover:text-white flex items-center justify-center gap-1.5';
+                sectionVocab.classList.remove('hidden');
+                sectionVocab.classList.add('flex');
+                sectionKanji.classList.add('hidden');
+                updateVocabSubtitle();
+                if (vocabStudyType === 'typing' && !vocabIsChecking && vocabIndex < vocabDeck.length) {
+                    setTimeout(() => vocabAnswerInput.focus(), 50);
+                }
+            } else {
+                tabBtnKanji.className = 'py-2 px-3 rounded-lg text-sm font-bold transition-all bg-white text-blue-700 shadow-sm flex items-center justify-center gap-1.5';
+                tabBtnVocab.className = 'py-2 px-3 rounded-lg text-sm font-bold transition-all text-blue-100 hover:text-white flex items-center justify-center gap-1.5';
+                sectionVocab.classList.add('hidden');
+                sectionVocab.classList.remove('flex');
+                sectionKanji.classList.remove('hidden');
+                updateKanjiMetaAndHeader();
+            }
+        }
+
+        tabBtnVocab.addEventListener('click', () => switchMainTab('vocab'));
+        tabBtnKanji.addEventListener('click', () => switchMainTab('kanji'));
 
         window.addEventListener('keydown', (e) => {
-            if (currentIndex >= currentDeck.length) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    initApp();
-                }
-                return;
-            }
+            const tag = document.activeElement ? document.activeElement.tagName : '';
 
-            if (studyType === 'quiz') {
-                if (!isChecking && ['1', '2', '3', '4'].includes(e.key)) {
-                    const idx = parseInt(e.key, 10) - 1;
-                    const btns = quizOptions.querySelectorAll('.quiz-opt-btn');
-                    if (btns[idx]) btns[idx].click();
-                } else if (e.key === 'Enter' && isChecking) {
-                    e.preventDefault();
-                    goToNextCard();
-                }
-            } else {
-                if (e.key === 'Enter') {
-                    e.preventDefault(); 
-                    if (!isChecking) {
-                        checkAnswer();
-                    } else {
-                        goToNextCard();
+            if (activeMainTab === 'vocab') {
+                if (vocabIndex >= vocabDeck.length) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        initVocabApp();
                     }
+                    return;
+                }
+
+                if (vocabStudyType === 'quiz') {
+                    if (tag === 'SELECT') return;
+                    if (!vocabIsChecking && ['1', '2', '3', '4'].includes(e.key)) {
+                        const idx = parseInt(e.key, 10) - 1;
+                        const btns = vocabQuizOptions.querySelectorAll('.vocab-opt-btn');
+                        if (btns[idx]) btns[idx].click();
+                    } else if (e.key === 'Enter' && vocabIsChecking) {
+                        e.preventDefault();
+                        goToNextVocabCard();
+                    }
+                } else {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (!vocabIsChecking) {
+                            checkVocabAnswer();
+                        } else {
+                            goToNextVocabCard();
+                        }
+                    }
+                }
+            } else if (activeMainTab === 'kanji' && !kanjiIsTableView) {
+                if (tag === 'SELECT' || tag === 'INPUT') return;
+                if (e.key === ' ' || e.key === 'Enter') {
+                    if (tag === 'BUTTON' && document.activeElement !== kanjiFlashcardScene) return;
+                    e.preventDefault();
+                    kanjiFlashcard.classList.toggle('is-flipped');
+                } else if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    navigateKanji(1);
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    navigateKanji(-1);
                 }
             }
         });
 
-        topicSelect.addEventListener('change', initApp);
-        modeSelect.addEventListener('change', initApp);
-        
-        // Khởi động
-        initApp();
+        // Khởi tạo cả 2 phân hệ
+        initVocabApp();
+        buildKanjiDeck();
     </script>
 </body>
 </html>
